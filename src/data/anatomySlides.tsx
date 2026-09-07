@@ -47,7 +47,7 @@ export const anatomySlides = [
     content: (
       <>
         <p className="text-gray-700 mb-4">
-          Ferns don't have true leaves—they have <strong>fronds</strong>. The frond is the whole "leaf" structure you see emerging from the ground.
+          Ferns don't have true leaves like flowering plants—they have <strong>fronds</strong>. The frond is the whole "leaf" structure you see emerging from the ground.
         </p>
         <p className="text-gray-700 mb-4">
           The <strong>stipe</strong> is the stem-like part below the blade—the stalk that connects the frond to the rhizome (underground stem). Botanists often examine the stipe for scales, color, or texture—key ID clues.
@@ -64,10 +64,13 @@ export const anatomySlides = [
     content: (
       <>
         <p className="text-gray-700 mb-4">
-          The frond blade is often divided into smaller segments. A <strong>pinna</strong> (plural: <em>pinnae</em>) is one of the primary leaflets—the first level of division off the central axis (the <strong>rachis</strong>). The rib the pinnae are attached to is called a <strong>costa</strong>.
+          The frond blade is often divided into smaller segments. A <strong>pinna</strong> (plural: <em>pinnae</em>) is one of the primary leaflets—the first level of division off the central axis (the <strong>rachis</strong>). The pinna has a rib called the <strong>costa</strong>. The costa is attached to the rachis. The pinna may be divided into <strong>pinnules</strong>. The pinnules are attached to the costa.
         </p>
         <p className="text-gray-700 mb-4">
-          When pinnae are themselves divided, those smaller pieces are called <strong>pinnules</strong>. Counting how many times the frond is divided helps narrow down the species.
+          When pinnae are themselves divided, those smaller pieces are called <strong>pinnules</strong>. Pinnules can be divided again into <strong>lobes</strong> (not illustrated here)—shallow, rounded segments that don't reach all the way to the pinnule's own central rib. Counting how many times the frond is divided helps narrow down the species.
+        </p>
+        <p className="text-gray-700 mb-4">
+          Being able to tell whether a frond's segments are pinnae, pinnules, or lobes is one of the most important skills for identification—it's the basis for describing a frond's division (pinnate, bipinnate, pinnatifid, and so on), covered next.
         </p>
         <p className="text-gray-700 mb-4 text-sm">
           In the illustration, the <strong>pinna</strong> label identifies the entire leaflet from the rachis to the tip. When that leaflet is divided, the smaller segments are the <strong>pinnules</strong>.

@@ -17,17 +17,19 @@ export const sectionTrueFalse: TrueFalseQuestion[][] = [
     { question: 'The stipe is the stem-like part below the blade.', correct: true },
     { question: 'Ferns have true leaves like flowering plants.', correct: false },
     { question: 'The blade is the expanded leafy part above the stipe.', correct: true },
-    { question: 'The stipe connects the frond to the rachis.', correct: false },
     { question: 'Botanists examine the stipe for scales and color.', correct: true },
   ],
   // Section 1: Pinnae & Pinnules
   [
+    { question: 'The stipe connects the frond to the rachis.', correct: false },
     { question: 'Pinnae are the primary leaflets along the rachis.', correct: true },
     { question: 'Pinnules are smaller than pinnae.', correct: true },
     { question: 'The rachis is the central axis of the frond blade.', correct: true },
     { question: 'Pinnules are the first level of division off the rachis.', correct: false },
     { question: 'Counting frond divisions helps with identification.', correct: true },
     { question: 'The rib the pinnae are attached to is called a costa.', correct: true },
+    { question: 'When pinnules are divided further, the smaller segments are called lobes.', correct: true },
+    { question: 'Lobes are fully separate from each other, like pinnules.', correct: false },
   ],
   // Section 2: Frond Division
   [
@@ -91,20 +93,22 @@ export function toQuizQuestion(tf: TrueFalseQuestion): QuizQuestion {
 export const sectionQuestions: QuizQuestion[][] = [
   // Section 0: Frond & Stipe
   [
-    { question: 'What is the stem-like part below the blade that connects to the rhizome?', options: [{ text: 'Frond', correct: false }, { text: 'Stipe', correct: true }, { text: 'Rachis', correct: false }, { text: 'Pinna', correct: false }] },
-    { question: "What is the whole 'leaf' structure of a fern called?", options: [{ text: 'Frond', correct: true }, { text: 'Stipe', correct: false }, { text: 'Pinna', correct: false }, { text: 'Sorus', correct: false }] },
-    { question: 'The stipe connects the frond blade to the ___.', options: [{ text: 'Rachis', correct: false }, { text: 'Rhizome', correct: true }, { text: 'Pinna', correct: false }, { text: 'Sori', correct: false }] },
-    { question: 'Botanists often examine the stipe for scales, color, or ___.', options: [{ text: 'Sori', correct: false }, { text: 'Texture', correct: true }, { text: 'Pinnules', correct: false }, { text: 'Fertility', correct: false }] },
-    { question: 'The expanded leafy part of the frond above the stipe is the ___.', options: [{ text: 'Rachis', correct: false }, { text: 'Blade', correct: true }, { text: 'Rhizome', correct: false }, { text: 'Pinna', correct: false }] },
+    { question: 'What is the stem-like part below the blade that connects to the rhizome?', options: [{ text: 'Frond', correct: false }, { text: 'Stipe', correct: true }, { text: 'Blade', correct: false }, { text: 'Rhizome', correct: false }] },
+    { question: "What is the whole 'leaf' structure of a fern called?", options: [{ text: 'Frond', correct: true }, { text: 'Stipe', correct: false }, { text: 'Blade', correct: false }, { text: 'Rhizome', correct: false }] },
+    { question: 'The stipe connects the frond blade to the ___.', options: [{ text: 'Frond', correct: false }, { text: 'Stipe', correct: false }, { text: 'Rhizome', correct: true }, { text: 'Blade', correct: false }] },
+    { question: 'Botanists often examine the stipe for scales, color, or ___.', options: [{ text: 'Shape', correct: false }, { text: 'Texture', correct: true }, { text: 'Size', correct: false }, { text: 'Fertility', correct: false }] },
+    { question: 'The expanded leafy part of the frond above the stipe is the ___.', options: [{ text: 'Frond', correct: false }, { text: 'Blade', correct: true }, { text: 'Rhizome', correct: false }, { text: 'Stipe', correct: false }] },
   ],
   // Section 1: Pinnae & Pinnules
   [
-    { question: 'What are the primary leaflets along the central axis (rachis) called?', options: [{ text: 'Pinnules', correct: false }, { text: 'Pinnae', correct: true }, { text: 'Sori', correct: false }, { text: 'Blade', correct: false }] },
-    { question: 'When pinnae are themselves divided, the smaller pieces are called ___.', options: [{ text: 'Pinnae', correct: false }, { text: 'Pinnules', correct: true }, { text: 'Rachis', correct: false }, { text: 'Sori', correct: false }] },
+    { question: 'What are the primary leaflets along the central axis (rachis) called?', options: [{ text: 'Pinnules', correct: false }, { text: 'Pinnae', correct: true }, { text: 'Costa', correct: false }, { text: 'Blade', correct: false }] },
+    { question: 'When pinnae are themselves divided, the smaller pieces are called ___.', options: [{ text: 'Pinnae', correct: false }, { text: 'Pinnules', correct: true }, { text: 'Rachis', correct: false }, { text: 'Lobes', correct: false }] },
     { question: 'The central axis of the frond blade is the ___.', options: [{ text: 'Stipe', correct: false }, { text: 'Rachis', correct: true }, { text: 'Pinna', correct: false }, { text: 'Rhizome', correct: false }] },
     { question: 'Counting how many times the frond is divided helps ___ identification.', options: [{ text: 'Narrow down', correct: true }, { text: 'Avoid', correct: false }, { text: 'Complicate', correct: false }, { text: 'Ignore', correct: false }] },
-    { question: 'A pinna is one level of division off the ___.', options: [{ text: 'Stipe', correct: false }, { text: 'Rachis', correct: true }, { text: 'Rhizome', correct: false }, { text: 'Sori', correct: false }] },
-    { question: 'The rib the pinnae are attached to is called the ___.', options: [{ text: 'Rachis', correct: false }, { text: 'Costa', correct: true }, { text: 'Stipe', correct: false }, { text: 'Pinnule', correct: false }] },
+    { question: 'A pinna is one level of division off the ___.', options: [{ text: 'Stipe', correct: false }, { text: 'Rachis', correct: true }, { text: 'Rhizome', correct: false }, { text: 'Blade', correct: false }] },
+    { question: 'The rib the pinnules are attached to is called the ___.', options: [{ text: 'Rachis', correct: false }, { text: 'Costa', correct: true }, { text: 'Stipe', correct: false }, { text: 'Pinnule', correct: false }] },
+    { question: 'When a pinnule is divided further, the smaller segments are called ___.', options: [{ text: 'Pinnules', correct: false }, { text: 'Lobes', correct: true }, { text: 'Pinnae', correct: false }, { text: 'Costa', correct: false }] },
+    { question: 'Unlike pinnules, lobes ___.', options: [{ text: 'Are fully separate', correct: false }, { text: 'Stay joined by tissue', correct: true }, { text: 'Have their own costa', correct: false }, { text: 'Only occur on the rachis', correct: false }] },
   ],
   // Section 2: Frond Division (no Pinnatifid / Pinnate pinnatifid / Bipinnate pinnatifid — not yet introduced)
   [
