@@ -43,7 +43,7 @@ const INTRO_LINES = [
   'Enjoy.',
   '',
   '[This is an early, early development version]',
-  'Version 0.6  25Dec26',
+  'Version 0.7  25Dec26',
   '@fernleaf07.bsky.social',
 ];
 

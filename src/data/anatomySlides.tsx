@@ -34,6 +34,8 @@ import pinnaRachisImg from '../../pictures/anatomy/pinna-rachis.png';
 import pinnate1x1BwImg from '../../pictures/Cut/pinnate_1x1_bw.png';
 import pinnateBwImg from '../../pictures/Cut/pinnate_bw.png';
 import pinnateImg from '../../pictures/Cut/pinnate.jpg';
+import pinnatePinnatifid1x1BwImg from '../../pictures/Cut/pinnate_pinnatifid_1x1_bw.png';
+import pinnatePinnatifidBwImg from '../../pictures/Cut/pinnate_pinnatifid_bw.png';
 import pinnatePinnatifidImg from '../../pictures/Cut/pinnate-pinnatifid.jpg';
 import pinnatifid1x1BwImg from '../../pictures/Cut/pinnatifid_1x1_bw.png';
 import pinnatifidBwImg from '../../pictures/Cut/pinnatifid_bw.png';
@@ -183,7 +185,7 @@ export const anatomySlides = [
         <div className="grid grid-cols-3 gap-2 mb-6">
           {[
             { label: 'Pinnatifid', image: pinnatifid1x1BwImg, fullSize: pinnatifidBwImg },
-            { label: 'Pinnate pinnatifid' },
+            { label: 'Pinnate pinnatifid', image: pinnatePinnatifid1x1BwImg, fullSize: pinnatePinnatifidBwImg },
             { label: 'Bipinnate pinnatifid', image: bipinnatePinnatifid1x1BwImg, fullSize: bipinnatePinnatifidBwImg },
           ].map(({ label, image, fullSize }) => (
             <div key={label} className={`bg-green-50 rounded-lg p-3 flex flex-col items-center ${image ? '' : 'justify-center border-2 border-dashed border-gray-300 min-h-[4rem]'}`}>

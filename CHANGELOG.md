@@ -2,6 +2,11 @@
 
 Newest first. Entries before version 0.6 were compiled from the project's commit history.
 
+## Version 0.7, 25 December 2026
+
+- Added the missing pinnate pinnatifid drawing to the advanced frond division lesson.
+- Replaced the pinnatifid and bipinnate pinnatifid drawings, in the lesson and the identifier. The old ones both showed a pinnate pinnatifid frond.
+
 ## Version 0.6, 25 December 2026
 
 - Tasmania no longer goes straight to a single "identified" fern. The species list is shown first.
