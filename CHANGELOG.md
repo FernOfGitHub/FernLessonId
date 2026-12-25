@@ -8,6 +8,8 @@ Newest first. Entries before version 0.6 were compiled from the project's commit
 - Regions with short lists (Tasmania, New Zealand and Australia) now warn that the list is incomplete.
 - Hawaii now says that no species have been added yet, instead of continuing with an empty list.
 - Corrected a quiz question: the pinnules, not the pinnae, are attached to the costa.
+- Corrected Christmas fern: its sori have an indusium. The identifier now lists it with the shield-indusium ferns.
+- The license now excludes the photographs, which remain © Keith M Smith.
 - Added this change list and a read me, both opened from the version line on the first page.
 
 ## Version 0.5, 18 July 2026

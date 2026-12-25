@@ -26,4 +26,6 @@ Each push to the main branch publishes the site through GitHub Pages.
 
 ## Credits
 
-All drawings are open source. All photographs © Keith M Smith.
+All drawings are open source. All photographs © Keith M Smith, all rights reserved.
+
+The code, text and drawings are released under CC0. The photographs are not, and may not be reused without permission. The LICENSE file lists which pictures are photographs.
