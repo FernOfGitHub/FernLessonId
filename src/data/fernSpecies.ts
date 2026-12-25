@@ -37,13 +37,13 @@ export const fernDatabaseBase = [
     scientific: 'Osmundastrum cinnamomeum',
     regions: ['northeast', 'atlantic', 'canada'],
     habitat: ['wetland', 'stream'],
-    frondType: 'twice',
-    frondTypeAlternates: ['pinnatePinnatifid'],
+    frondType: 'pinnatePinnatifid',
+    frondTypeAlternates: ['twice'],
     size: 'large',
     texture: 'delicate',
     growthPattern: 'Clump-forming crown — erect crown from stout short rhizome in wet soil',
     soriType: 'Separate fertile fronds — sporangia on dedicated brown fertile stems, not on green sterile blade',
-    features: 'Separate fertile fronds turn cinnamon brown in spring. Woolly cinnamon-colored fiddleheads. A unique character is the white fuzzy dot at the intersection of the rachis and costa.'
+    features: 'Pinnate pinnatifid at the base of the frond, changing to pinnatifid toward the tip. Separate fertile fronds turn cinnamon brown in spring. Woolly cinnamon-colored fiddleheads. A unique character is the white fuzzy dot at the intersection of the rachis and costa.'
   },
   {
     name: 'Maidenhair Fern',

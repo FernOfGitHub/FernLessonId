@@ -6,7 +6,6 @@ import { Leaf } from 'lucide-react';
 import { ClickableImg } from '../components/ImageLightbox';
 import { getLatinName } from '../latinNames';
 import bipinnate1x1BwImg from '../../pictures/Cut/bipinnate_1x1_bw.png';
-import bipinnate2Img from '../../pictures/Cut/bipinnate2.jpg';
 import bipinnate3Img from '../../pictures/Cut/bipinnate3.jpg';
 import bipinnateBwImg from '../../pictures/Cut/bipinnate_bw.png';
 import bipinnateImg from '../../pictures/Cut/bipinnate.jpg';
@@ -17,6 +16,7 @@ import circular2Img from '../../pictures/Sori/circular2.jpg';
 import circularImg from '../../pictures/Sori/Circular.jpg';
 import circularPng from '../../pictures/Sori/circular.png';
 import cupShapedPng from '../../pictures/Sori/cup-shaped.png';
+import cinnamonFernImg from '../../pictures/Cut/cinnamon-fern.jpg';
 import entire1x1BwImg from '../../pictures/Cut/entire_1x1_bw.png';
 import entire2Img from '../../pictures/Cut/entire2.jpg';
 import entireBwImg from '../../pictures/Cut/entire_bw.png';
@@ -128,8 +128,7 @@ export const anatomySlides = [
               { label: 'Pinnatifid', items: [{ img: pinnatifidImg, alt: 'Pinnatifid frond', mapKey: 'Cut/pinnatifid.jpg' }]},
               { label: 'Twice (bipinnate)', items: [
                 { img: bipinnateImg, alt: 'Bipinnate frond 1', mapKey: 'Cut/bipinnate.JPG' },
-                { img: bipinnate2Img, alt: 'Bipinnate frond 2', mapKey: 'Cut/bipinnate2.jpg' },
-                { img: bipinnate3Img, alt: 'Bipinnate frond 3', mapKey: 'Cut/bipinnate3.jpg' },
+                { img: bipinnate3Img, alt: 'Bipinnate frond 2', mapKey: 'Cut/bipinnate3.jpg' },
               ]},
               { label: 'Pedate', items: [{ img: pedateImg, alt: 'Pedate/fan-shaped frond', mapKey: 'Cut/pedate.jpg' }]},
             ].map(({ label, items }) => {
@@ -194,6 +193,7 @@ export const anatomySlides = [
             {[
               { img: pinnatifidImg, alt: 'Pinnatifid frond', label: 'Pinnatifid — blade deeply lobed but lobes connected at base', mapKey: 'Cut/pinnatifid.jpg' },
               { img: pinnatePinnatifidImg, alt: 'Pinnate pinnatifid frond', label: 'Pinnate pinnatifid — pinnae deeply lobed but not fully cut into pinnules', mapKey: 'Cut/pinnate-pinnatifid.JPG' },
+              { img: cinnamonFernImg, alt: 'Cinnamon fern frond', label: 'Cinnamon fern — pinnate pinnatifid at the base of the frond, changing to pinnatifid toward the tip', mapKey: 'Cut/cinnamon-fern.jpg' },
             ].map(({ img, alt, label, mapKey }) => {
               const latinName = getLatinName(mapKey);
               return (

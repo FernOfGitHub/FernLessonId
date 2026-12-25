@@ -1,5 +1,5 @@
 Cut/bipinnate.jpg, osmunda spectibilis
-Cut/bipinnate2.jpg, Osmundastrum cinnamomeum
+Cut/cinnamon-fern.jpg, Osmundastrum cinnamomeum
 Cut/bipinnate3.jpg, Dryopteris marginalis
 Cut/entire.jpg, Asplenium scolopendrium
 Cut/entire2.jpg,

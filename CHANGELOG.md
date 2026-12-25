@@ -5,6 +5,7 @@ Newest first. Entries before version 0.6 were compiled from the project's commit
 ## Version 0.7, 25 December 2026
 
 - Added the missing pinnate pinnatifid drawing to the advanced frond division lesson.
+- Moved the cinnamon fern photo from the bipinnate examples to the advanced frond division lesson. Cinnamon fern is pinnate pinnatifid at the base, changing to pinnatifid toward the tip.
 - Added the missing thrice-divided and pedate drawings to the frond division lesson, and redrew entire, once and twice divided to match.
 - Added pinnate pinnatifid as a frond division choice in the identifier. It finds 12 ferns, which can also still be found under their earlier choice.
 - All frond division choices in the identifier now show the new drawings.
