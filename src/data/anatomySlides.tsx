@@ -6,7 +6,6 @@ import { Leaf } from 'lucide-react';
 import { ClickableImg } from '../components/ImageLightbox';
 import { getLatinName } from '../latinNames';
 import bipinnate1x1BwImg from '../../pictures/Cut/bipinnate_1x1_bw.png';
-import bipinnate2Img from '../../pictures/Cut/bipinnate2.jpg';
 import bipinnate3Img from '../../pictures/Cut/bipinnate3.jpg';
 import bipinnateBwImg from '../../pictures/Cut/bipinnate_bw.png';
 import bipinnateImg from '../../pictures/Cut/bipinnate.jpg';
@@ -17,6 +16,7 @@ import circular2Img from '../../pictures/Sori/circular2.jpg';
 import circularImg from '../../pictures/Sori/Circular.jpg';
 import circularPng from '../../pictures/Sori/circular.png';
 import cupShapedPng from '../../pictures/Sori/cup-shaped.png';
+import cinnamonFernImg from '../../pictures/Cut/cinnamon-fern.jpg';
 import entire1x1BwImg from '../../pictures/Cut/entire_1x1_bw.png';
 import entire2Img from '../../pictures/Cut/entire2.jpg';
 import entireBwImg from '../../pictures/Cut/entire_bw.png';
@@ -29,15 +29,21 @@ import jShapedPng from '../../pictures/Sori/j-shaped..png';
 import kidneyPng from '../../pictures/Sori/kidney.png';
 import linearImg from '../../pictures/Sori/linear.jpg';
 import linearPng from '../../pictures/Sori/linear.png';
+import pedate1x1BwImg from '../../pictures/Cut/pedate_1x1_bw.png';
+import pedateBwImg from '../../pictures/Cut/pedate_bw.png';
 import pedateImg from '../../pictures/Cut/pedate.jpg';
 import pinnaRachisImg from '../../pictures/anatomy/pinna-rachis.png';
 import pinnate1x1BwImg from '../../pictures/Cut/pinnate_1x1_bw.png';
 import pinnateBwImg from '../../pictures/Cut/pinnate_bw.png';
 import pinnateImg from '../../pictures/Cut/pinnate.jpg';
+import pinnatePinnatifid1x1BwImg from '../../pictures/Cut/pinnate_pinnatifid_1x1_bw.png';
+import pinnatePinnatifidBwImg from '../../pictures/Cut/pinnate_pinnatifid_bw.png';
 import pinnatePinnatifidImg from '../../pictures/Cut/pinnate-pinnatifid.jpg';
 import pinnatifid1x1BwImg from '../../pictures/Cut/pinnatifid_1x1_bw.png';
 import pinnatifidBwImg from '../../pictures/Cut/pinnatifid_bw.png';
 import pinnatifidImg from '../../pictures/Cut/pinnatifid.jpg';
+import tripinnate1x1BwImg from '../../pictures/Cut/tripinnate_1x1_bw.png';
+import tripinnateBwImg from '../../pictures/Cut/tripinnate_bw.png';
 import vaseShapedImg from '../../pictures/anatomy/vase-shaped.jpg';
 
 export const anatomySlides = [
@@ -101,24 +107,12 @@ export const anatomySlides = [
             { label: 'Entire', image: entire1x1BwImg, fullSize: entireBwImg },
             { label: 'Once', image: pinnate1x1BwImg, fullSize: pinnateBwImg },
             { label: 'Twice', image: bipinnate1x1BwImg, fullSize: bipinnateBwImg },
-          ].map(({ label, svg, image, fullSize }) => (
+            { label: 'Thrice', image: tripinnate1x1BwImg, fullSize: tripinnateBwImg },
+            { label: 'Pedate', image: pedate1x1BwImg, fullSize: pedateBwImg },
+          ].map(({ label, image, fullSize }) => (
             <div key={label} className="bg-green-50 rounded-lg p-3 flex flex-col items-center">
-              {image ? (
-                <ClickableImg src={image} alt={label} className="w-16 h-16 object-contain" fullSizeSrc={fullSize} />
-              ) : (
-                <div dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${svg}</svg>` }} className="w-16 h-16" />
-              )}
+              <ClickableImg src={image} alt={label} className="w-16 h-16 object-contain" fullSizeSrc={fullSize} />
               <span className="text-xs font-medium text-gray-600 mt-1">{label}</span>
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-3 gap-2 mt-4">
-          {[
-            { label: 'Thrice' },
-            { label: 'Pedate' },
-          ].map(({ label }) => (
-            <div key={label} className="bg-green-50 rounded-lg p-3 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 min-h-[4rem]">
-              <span className="text-xs font-medium text-gray-500">{label}</span>
             </div>
           ))}
         </div>
@@ -134,8 +128,7 @@ export const anatomySlides = [
               { label: 'Pinnatifid', items: [{ img: pinnatifidImg, alt: 'Pinnatifid frond', mapKey: 'Cut/pinnatifid.jpg' }]},
               { label: 'Twice (bipinnate)', items: [
                 { img: bipinnateImg, alt: 'Bipinnate frond 1', mapKey: 'Cut/bipinnate.JPG' },
-                { img: bipinnate2Img, alt: 'Bipinnate frond 2', mapKey: 'Cut/bipinnate2.jpg' },
-                { img: bipinnate3Img, alt: 'Bipinnate frond 3', mapKey: 'Cut/bipinnate3.jpg' },
+                { img: bipinnate3Img, alt: 'Bipinnate frond 2', mapKey: 'Cut/bipinnate3.jpg' },
               ]},
               { label: 'Pedate', items: [{ img: pedateImg, alt: 'Pedate/fan-shaped frond', mapKey: 'Cut/pedate.jpg' }]},
             ].map(({ label, items }) => {
@@ -183,7 +176,7 @@ export const anatomySlides = [
         <div className="grid grid-cols-3 gap-2 mb-6">
           {[
             { label: 'Pinnatifid', image: pinnatifid1x1BwImg, fullSize: pinnatifidBwImg },
-            { label: 'Pinnate pinnatifid' },
+            { label: 'Pinnate pinnatifid', image: pinnatePinnatifid1x1BwImg, fullSize: pinnatePinnatifidBwImg },
             { label: 'Bipinnate pinnatifid', image: bipinnatePinnatifid1x1BwImg, fullSize: bipinnatePinnatifidBwImg },
           ].map(({ label, image, fullSize }) => (
             <div key={label} className={`bg-green-50 rounded-lg p-3 flex flex-col items-center ${image ? '' : 'justify-center border-2 border-dashed border-gray-300 min-h-[4rem]'}`}>
@@ -200,6 +193,7 @@ export const anatomySlides = [
             {[
               { img: pinnatifidImg, alt: 'Pinnatifid frond', label: 'Pinnatifid — blade deeply lobed but lobes connected at base', mapKey: 'Cut/pinnatifid.jpg' },
               { img: pinnatePinnatifidImg, alt: 'Pinnate pinnatifid frond', label: 'Pinnate pinnatifid — pinnae deeply lobed but not fully cut into pinnules', mapKey: 'Cut/pinnate-pinnatifid.JPG' },
+              { img: cinnamonFernImg, alt: 'Cinnamon fern frond', label: 'Cinnamon fern — pinnate pinnatifid at the base of the frond, changing to pinnatifid toward the tip', mapKey: 'Cut/cinnamon-fern.jpg' },
             ].map(({ img, alt, label, mapKey }) => {
               const latinName = getLatinName(mapKey);
               return (
