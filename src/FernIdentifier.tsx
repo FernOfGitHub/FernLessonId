@@ -772,6 +772,7 @@ const FernIdentifier = () => {
                             const labels = {
                               once: 'Once divided',
                               pinnatifid: 'Pinnatifid',
+                              pinnatePinnatifid: 'Pinnate pinnatifid',
                               twice: 'Twice divided',
                               bipinnatePinnatifid: 'Bipinnate pinnatifid',
                               thrice: 'Thrice+ divided',

@@ -29,6 +29,8 @@ import jShapedPng from '../../pictures/Sori/j-shaped..png';
 import kidneyPng from '../../pictures/Sori/kidney.png';
 import linearImg from '../../pictures/Sori/linear.jpg';
 import linearPng from '../../pictures/Sori/linear.png';
+import pedate1x1BwImg from '../../pictures/Cut/pedate_1x1_bw.png';
+import pedateBwImg from '../../pictures/Cut/pedate_bw.png';
 import pedateImg from '../../pictures/Cut/pedate.jpg';
 import pinnaRachisImg from '../../pictures/anatomy/pinna-rachis.png';
 import pinnate1x1BwImg from '../../pictures/Cut/pinnate_1x1_bw.png';
@@ -40,6 +42,8 @@ import pinnatePinnatifidImg from '../../pictures/Cut/pinnate-pinnatifid.jpg';
 import pinnatifid1x1BwImg from '../../pictures/Cut/pinnatifid_1x1_bw.png';
 import pinnatifidBwImg from '../../pictures/Cut/pinnatifid_bw.png';
 import pinnatifidImg from '../../pictures/Cut/pinnatifid.jpg';
+import tripinnate1x1BwImg from '../../pictures/Cut/tripinnate_1x1_bw.png';
+import tripinnateBwImg from '../../pictures/Cut/tripinnate_bw.png';
 import vaseShapedImg from '../../pictures/anatomy/vase-shaped.jpg';
 
 export const anatomySlides = [
@@ -103,24 +107,12 @@ export const anatomySlides = [
             { label: 'Entire', image: entire1x1BwImg, fullSize: entireBwImg },
             { label: 'Once', image: pinnate1x1BwImg, fullSize: pinnateBwImg },
             { label: 'Twice', image: bipinnate1x1BwImg, fullSize: bipinnateBwImg },
-          ].map(({ label, svg, image, fullSize }) => (
+            { label: 'Thrice', image: tripinnate1x1BwImg, fullSize: tripinnateBwImg },
+            { label: 'Pedate', image: pedate1x1BwImg, fullSize: pedateBwImg },
+          ].map(({ label, image, fullSize }) => (
             <div key={label} className="bg-green-50 rounded-lg p-3 flex flex-col items-center">
-              {image ? (
-                <ClickableImg src={image} alt={label} className="w-16 h-16 object-contain" fullSizeSrc={fullSize} />
-              ) : (
-                <div dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${svg}</svg>` }} className="w-16 h-16" />
-              )}
+              <ClickableImg src={image} alt={label} className="w-16 h-16 object-contain" fullSizeSrc={fullSize} />
               <span className="text-xs font-medium text-gray-600 mt-1">{label}</span>
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-3 gap-2 mt-4">
-          {[
-            { label: 'Thrice' },
-            { label: 'Pedate' },
-          ].map(({ label }) => (
-            <div key={label} className="bg-green-50 rounded-lg p-3 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 min-h-[4rem]">
-              <span className="text-xs font-medium text-gray-500">{label}</span>
             </div>
           ))}
         </div>
