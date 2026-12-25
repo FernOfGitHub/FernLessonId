@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Leaf, MapPin, Home, Database, BookOpen, TrafficCone } from 'lucide-react';
 import { ImageLightboxProvider, ClickableImg } from './components/ImageLightbox';
 import { getLatinName } from './latinNames';
+import { ProjectDocs } from './components/ProjectDocs';
 import { InaturalistSpeciesLink } from './components/InaturalistSpeciesLink';
 import { getFernIdImages, getHorsetailIdImages, getClubmossIdImages } from './data/idImages';
 import { frondTypes } from './data/frondTypes';
@@ -42,15 +43,18 @@ const INTRO_LINES = [
   'Enjoy.',
   '',
   '[This is an early, early development version]',
-  'Version 0.5  7Sep26',
+  'Version 0.6  25Dec26',
   '@fernleaf07.bsky.social',
 ];
+
+/** Below this many species, narrowing to one fern says more about our list than about the plant. */
+const SPARSE_REGION_LIMIT = 10;
 
 const LYCOPHYTE_INTRO_PARAGRAPH = `Ferns, lycophytes, and horsetails all reproduce by spores, but they look very different. Ferns have fronds with pinnae and sori; lycophytes have tiny leaves and spore cones (strobili); horsetails have hollow jointed stems and no true fronds. If you've found a plant that doesn't match fern structure, it may be a lycophyte or horsetail—and those use different keys and terms. This section outlines their morphology so you know which kind of key to use.`;
 
 const FernIdentifier = () => {
   /** Single onboarding step before the Fern vs Lycophytes choice (avoids conflicting flags). */
-  const [preChoiceScreen, setPreChoiceScreen] = useState<'welcome' | 'quotes' | 'definition' | null>('welcome');
+  const [preChoiceScreen, setPreChoiceScreen] = useState<'welcome' | 'docs' | 'quotes' | 'definition' | null>('welcome');
   const [showChoicePage, setShowChoicePage] = useState(false);
   const [showLycophyteIntro, setShowLycophyteIntro] = useState(false);
   const [showLycophyteChoice, setShowLycophyteChoice] = useState(false);
@@ -183,6 +187,15 @@ const FernIdentifier = () => {
     return def ? def.name : id;
   };
 
+  /** Always show the region's species list first, even when it holds only one species. */
+  const handleRegionSelect = (regionId) => {
+    setSelections({ ...selections, region: regionId });
+    setStep(1);
+  };
+
+  const countRegionSpecies = (regionId) =>
+    fernDatabase.filter((fern) => fern.regions.includes(regionId)).length;
+
   const handleSelect = (category, value) => {
     applySelectionAndAdvance({ ...selections, [category]: value }, step + 1);
   };
@@ -234,8 +247,7 @@ const FernIdentifier = () => {
         return;
       }
       if (selections.region != null) {
-        setSelections(prev => ({ ...prev, region: null }));
-        setStep(0);
+        setStep(1);
         return;
       }
       return;
@@ -825,6 +837,14 @@ const FernIdentifier = () => {
 
     const matches = getMatches();
     const matchCount = matches.length;
+    const regionName = regions.find((r) => r.id === selections.region)?.name;
+    const regionSpeciesCount = selections.region ? countRegionSpecies(selections.region) : 0;
+    const sparseRegionNote = selections.region && regionSpeciesCount < SPARSE_REGION_LIMIT && (
+      <p className="mb-4 bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900">
+        The list for {regionName} is far from complete. Your fern may be one that is not included, so compare it
+        closely with the description before accepting a match.
+      </p>
+    );
 
     if (step === 0) {
       return (
@@ -838,11 +858,14 @@ const FernIdentifier = () => {
             {regions.map(region => (
               <button
                 key={region.id}
-                onClick={() => handleSelect('region', region.id)}
+                onClick={() => handleRegionSelect(region.id)}
                 className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-left"
               >
                 <div className="font-semibold text-gray-800">{region.name}</div>
                 <div className="text-sm text-gray-500 mt-1">{region.description}</div>
+                {countRegionSpecies(region.id) === 0 && (
+                  <div className="text-sm text-amber-700 mt-1">No species added yet</div>
+                )}
               </button>
             ))}
           </div>
@@ -852,12 +875,33 @@ const FernIdentifier = () => {
 
     if (step === 1) {
       const regionalMatches = getMatches();
+      if (regionalMatches.length === 0) {
+        return (
+          <div>
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">No species for this region yet</h2>
+            <p className="text-gray-600 mb-6">
+              The ferns of {regionName} have not been added to this guide, so it cannot identify a fern from there.
+            </p>
+            <button
+              type="button"
+              onClick={handleBack}
+              className="w-full sm:w-auto px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
+            >
+              Choose another region
+            </button>
+          </div>
+        );
+      }
+      const onlyOne = regionalMatches.length === 1;
       return (
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Species in your region</h2>
           <p className="text-gray-600 mb-4">
-            {regionalMatches.length} species occur in this region. Continue to narrow by frond division.
+            {onlyOne
+              ? 'This guide lists 1 species for this region, so there is nothing to narrow down.'
+              : `This guide lists ${regionalMatches.length} species for this region. Continue to narrow by frond division.`}
           </p>
+          {sparseRegionNote}
           <ul className="space-y-0 max-h-[28rem] overflow-y-auto pr-2 mb-6 border border-gray-200 rounded-lg divide-y divide-gray-200">
             {regionalMatches.map((fern, idx) => (
               <li key={idx} className="px-4 py-3">
@@ -871,7 +915,7 @@ const FernIdentifier = () => {
             onClick={() => advanceOrResults(selections, 2)}
             className="w-full sm:w-auto px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
           >
-            Continue to frond division
+            {onlyOne ? 'View this species' : 'Continue to frond division'}
           </button>
         </div>
       );
@@ -1222,6 +1266,7 @@ const FernIdentifier = () => {
       return (
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Identification Results</h2>
+          {matches.length > 0 && sparseRegionNote}
           {matches.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-gray-600 mb-4">No matches found with these characteristics.</p>
@@ -1314,7 +1359,18 @@ const FernIdentifier = () => {
                     <div key={i} className="h-2" aria-hidden />
                   ) : (
                     <p key={i} className={i >= 6 ? 'text-sm text-gray-500' : undefined}>
-                      {line}
+                      {line.startsWith('Version ') ? (
+                        <button
+                          type="button"
+                          onClick={() => setPreChoiceScreen('docs')}
+                          className="text-green-700 hover:text-green-900 underline underline-offset-2"
+                          title="Read me and change history"
+                        >
+                          {line}
+                        </button>
+                      ) : (
+                        line
+                      )}
                     </p>
                   )
                 )}
@@ -1331,6 +1387,10 @@ const FernIdentifier = () => {
         </div>
       </ImageLightboxProvider>
     );
+  }
+
+  if (preChoiceScreen === 'docs') {
+    return <ProjectDocs onBack={() => setPreChoiceScreen('welcome')} />;
   }
 
   if (preChoiceScreen === 'quotes') {
