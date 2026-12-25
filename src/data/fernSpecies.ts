@@ -12,13 +12,13 @@ export const fernDatabaseBase = [
     size: 'medium',
     texture: 'leathery',
     growthPattern: 'Clump-forming crown — short erect rhizome, fronds in a vase-like cluster',
-    soriType: 'Naked, covering pinnae — roundish sori on upper half of each pinna, no indusium',
+    soriType: 'Round with peltate indusium — crowded on the smaller upper pinnae, merging to cover the whole underside',
     uniqueCharacters: [
       'Boot-shaped (auriculate) pinnae at the base of each pinna',
-      'Naked sori only on the upper half of the frond, covering the entire pinna',
+      'Sori only on the smaller pinnae toward the frond tip, merging to cover the whole underside; indusium present',
       'Evergreen; fronds stay green through winter'
     ],
-    features: 'Evergreen, dark green fronds with boot-shaped pinnae. Fronds stay green through winter. The naked sori are found across the entire pinna on the upper half of the frond.'
+    features: 'Evergreen, dark green fronds with boot-shaped pinnae. Fronds stay green through winter. The sori are on the smaller pinnae toward the frond tip. Each has an indusium, but they crowd together and cover the whole underside when mature.'
   },
   {
     name: 'Lady Fern',

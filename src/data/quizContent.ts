@@ -27,7 +27,7 @@ export const sectionTrueFalse: TrueFalseQuestion[][] = [
     { question: 'The rachis is the central axis of the frond blade.', correct: true },
     { question: 'Pinnules are the first level of division off the rachis.', correct: false },
     { question: 'Counting frond divisions helps with identification.', correct: true },
-    { question: 'The rib the pinnae are attached to is called a costa.', correct: true },
+    { question: 'The rib the pinnules are attached to is called the costa.', correct: true },
     { question: 'When pinnules are divided further, the smaller segments are called lobes.', correct: true },
     { question: 'Lobes are fully separate from each other, like pinnules.', correct: false },
   ],
