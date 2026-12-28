@@ -77,7 +77,11 @@ import woodwardiaAreolata1Img from '../../pictures/Id/Woodwardia_areolata1.JPG';
 import woodwardiaAreolata2Img from '../../pictures/Id/Woodwardia_areolata2.JPG';
 import woodwardiaAreolata3Img from '../../pictures/Id/Woodwardia_areolata3.JPG';
 
-export const getFernIdImages = (fern) => {
+import type { FernSpecies } from './fernSpecies';
+
+type IdImage = { src: string; alt: string };
+
+export const getFernIdImages = (fern: Pick<FernSpecies, 'name' | 'scientific'>): IdImage[] => {
   const scientific = (fern.scientific || '').trim().replace(/\s+/g, ' ');
   if (scientific === 'Cyathea smithii')
     return [
@@ -214,7 +218,7 @@ export const getFernIdImages = (fern) => {
   return [];
 };
 
-export const getHorsetailIdImages = (scientificName) => {
+export const getHorsetailIdImages = (scientificName: string): IdImage[] => {
   if (scientificName === 'E. arvense')
     return [
       { src: eArvense1Img, alt: 'Field Horsetail (E. arvense) 1' },
@@ -229,7 +233,7 @@ export const getHorsetailIdImages = (scientificName) => {
   return [];
 };
 
-export const getClubmossIdImages = (scientificName) => {
+export const getClubmossIdImages = (scientificName: string): IdImage[] => {
   if (scientificName === 'Dendrolycopodium obscurum')
     return [
       { src: dendrolycopodiumObscurum1Img, alt: 'Ground Pine (Dendrolycopodium obscurum) 1' },

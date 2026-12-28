@@ -1,15 +1,30 @@
-import { useState, useMemo, createContext, useContext } from 'react';
+import { useState, useMemo, createContext, useContext, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+
+type LightboxImage = { src: string; alt: string };
+
+type LightboxContextValue = {
+  open: (src: string, alt: string) => void;
+  close: () => void;
+};
+
+type ClickableImgProps = {
+  src: string;
+  alt: string;
+  className?: string;
+  /** Larger picture to show when enlarged; defaults to src. */
+  fullSizeSrc?: string;
+};
 
 /**
  * Click-to-enlarge image lightbox used throughout the app.
  * Extracted from src/FernIdentifier.tsx.
  */
-export const ImageLightboxContext = createContext(null);
+export const ImageLightboxContext = createContext<LightboxContextValue | null>(null);
 
-export function ImageLightboxProvider({ children }) {
-  const [lightboxImage, setLightboxImage] = useState(null);
-  const value = useMemo(() => ({
+export function ImageLightboxProvider({ children }: { children: ReactNode }) {
+  const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
+  const value = useMemo<LightboxContextValue>(() => ({
     open: (src, alt) => setLightboxImage({ src, alt }),
     close: () => setLightboxImage(null),
   }), []);
@@ -44,7 +59,7 @@ export function ImageLightboxProvider({ children }) {
   );
 }
 
-export function ClickableImg({ src, alt, className, fullSizeSrc }) {
+export function ClickableImg({ src, alt, className = '', fullSizeSrc }: ClickableImgProps) {
   const ctx = useContext(ImageLightboxContext);
   const lightboxSrc = fullSizeSrc ?? src;
   if (!ctx) return <img src={src} alt={alt} className={className} />;

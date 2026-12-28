@@ -1,8 +1,28 @@
+import type { FrondTypeId } from './frondTypes';
+
 /**
  * Fern species database used by the identifier wizard and species database view.
  * Extracted from src/FernIdentifier.tsx (was the fernDatabaseBase constant).
  */
-export const fernDatabaseBase = [
+export type FernSpecies = {
+  name: string;
+  scientific: string;
+  /** Region ids from identifierOptions.ts */
+  regions: string[];
+  /** Habitat ids from identifierOptions.ts */
+  habitat: string[];
+  frondType: FrondTypeId;
+  /** Other divisions the identifier should also accept for this fern. */
+  frondTypeAlternates?: FrondTypeId[];
+  size: 'small' | 'medium' | 'large';
+  texture: 'delicate' | 'leathery' | 'hairy';
+  growthPattern: string;
+  soriType: string;
+  uniqueCharacters?: string[];
+  features: string;
+};
+
+export const fernDatabaseBase: FernSpecies[] = [
   {
     name: 'Christmas Fern',
     scientific: 'Polystichum acrostichoides',

@@ -4,14 +4,14 @@
  */
 
 /** Horsetail DB uses "E. arvense"; expand to "Equisetum arvense" for iNaturalist search */
-export function inaturalistTaxonSearchQuery(scientificName) {
+export function inaturalistTaxonSearchQuery(scientificName: string) {
   const t = (scientificName || '').trim();
   if (!t) return '';
   if (/^E\.\s+/i.test(t)) return 'Equisetum ' + t.replace(/^E\.\s+/i, '');
   return t;
 }
 
-export function InaturalistSpeciesLink({ scientificName, className = 'mt-3 text-sm' }) {
+export function InaturalistSpeciesLink({ scientificName, className = 'mt-3 text-sm' }: { scientificName: string; className?: string }) {
   const q = inaturalistTaxonSearchQuery(scientificName);
   if (!q) return null;
   const href = `https://www.inaturalist.org/observations?taxon_name=${encodeURIComponent(q)}`;

@@ -15,6 +15,6 @@ const latinNameMap = Object.fromEntries(
     })
 );
 
-export function getLatinName(path) {
+export function getLatinName(path: string) {
   return latinNameMap[path.toLowerCase()] || '';
 }
