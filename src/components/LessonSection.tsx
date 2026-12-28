@@ -28,7 +28,9 @@ export function LessonSection({ onFinish }: LessonSectionProps) {
   const [practiceSelected, setPracticeSelected] = useState<number | null>(null);
   const [practiceChecked, setPracticeChecked] = useState(false);
   const [practiceQuestionIndex, setPracticeQuestionIndex] = useState(0);
-  const [finalQuizScore, setFinalQuizScore] = useState(0);
+  /** Final quiz: whether the latest answer to each question was correct, so redoing one never counts twice. */
+  const [finalQuizResults, setFinalQuizResults] = useState<Record<number, boolean>>({});
+  const finalQuizScore = Object.values(finalQuizResults).filter(Boolean).length;
 
   const currentLessonStep = LESSON_STEPS[lessonStepIndex];
   const isContentStep = currentLessonStep?.type === 'content';
@@ -65,7 +67,7 @@ export function LessonSection({ onFinish }: LessonSectionProps) {
   }, [lessonStepIndex]);
 
   useEffect(() => {
-    if (isFinalQuizStep) setFinalQuizScore(0);
+    if (isFinalQuizStep) setFinalQuizResults({});
   }, [lessonStepIndex]);
 
   const currentQuestion = practiceQuestions[practiceQuestionIndex];
@@ -73,8 +75,8 @@ export function LessonSection({ onFinish }: LessonSectionProps) {
 
   const handleCheck = () => {
     if (practiceSelected === null) return;
-    const correct = currentQuestion?.options[practiceSelected]?.correct;
-    if (isFinalQuizStep && correct) setFinalQuizScore((s) => s + 1);
+    const correct = currentQuestion?.options[practiceSelected]?.correct ?? false;
+    if (isFinalQuizStep) setFinalQuizResults((results) => ({ ...results, [practiceQuestionIndex]: correct }));
     setPracticeChecked(true);
   };
 
