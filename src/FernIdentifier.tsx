@@ -4,6 +4,7 @@ import { ImageLightboxProvider, ClickableImg } from './components/ImageLightbox'
 import { getLatinName } from './latinNames';
 import { ProjectDocs } from './components/ProjectDocs';
 import { InaturalistSpeciesLink } from './components/InaturalistSpeciesLink';
+import { FernDatabase, type FernSortOrder } from './components/FernDatabase';
 import { HorsetailSection } from './components/HorsetailSection';
 import { ClubmossSection } from './components/ClubmossSection';
 import { SpikeMossSection } from './components/SpikeMossSection';
@@ -12,19 +13,25 @@ import { getFernIdImages } from './data/idImages';
 import { frondTypes, type FrondTypeId } from './data/frondTypes';
 import { anatomySlides } from './data/anatomySlides';
 import {
-  STIPE_RACHIS_BY_SCIENTIFIC,
   inferStipeColorBucket,
   type StipeColorBucketId,
   type StipeRachisIndument,
 } from './fernStipeRachisIndument';
 import {
-  FROND_OUTLINE_BY_SCIENTIFIC,
   FROND_OUTLINE_DEFINITIONS,
   FROND_OUTLINE_ORDER,
   type FrondOutlineId,
 } from './fernFrondOutline';
-import { fernDatabaseBase, type FernSpecies } from './data/fernSpecies';
-import { regions, habitats, textures, identifierSoriBuckets, getIdentifierSoriBucket } from './data/identifierOptions';
+import {
+  fernDatabase,
+  formatFrondOutline,
+  formatGrowthPattern,
+  formatHabitat,
+  formatSoriType,
+  formatStipeRachisIndument,
+  type Fern,
+} from './data/ferns';
+import { regions, textures, identifierSoriBuckets, getIdentifierSoriBucket } from './data/identifierOptions';
 import {
   QuizQuestion,
   sectionQuestions,
@@ -56,12 +63,6 @@ const INTRO_LINES = [
 const SPARSE_REGION_LIMIT = 10;
 
 const LYCOPHYTE_INTRO_PARAGRAPH = `Ferns, lycophytes, and horsetails all reproduce by spores, but they look very different. Ferns have fronds with pinnae and sori; lycophytes have tiny leaves and spore cones (strobili); horsetails have hollow jointed stems and no true fronds. If you've found a plant that doesn't match fern structure, it may be a lycophyte or horsetail—and those use different keys and terms. This section outlines their morphology so you know which kind of key to use.`;
-
-/** A species record with its stipe/rachis and outline data attached. */
-type Fern = FernSpecies & {
-  stipeRachisIndument?: StipeRachisIndument;
-  frondOutline?: FrondOutlineId;
-};
 
 /** Answers chosen so far in the identifier; null means not answered. */
 type Selections = {
@@ -105,7 +106,7 @@ const FernIdentifier = () => {
   const [databaseExpandedScientific, setDatabaseExpandedScientific] = useState<string | null>(null);
   const [identifierSpeciesExpandedScientific, setIdentifierSpeciesExpandedScientific] = useState<string | null>(null);
   const [databaseSearchQuery, setDatabaseSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState('common');
+  const [sortBy, setSortBy] = useState<FernSortOrder>('common');
   const [selections, setSelections] = useState<Selections>({
     region: null,
     frondType: null,
@@ -116,12 +117,6 @@ const FernIdentifier = () => {
     stipeGroovedUser: null,
     stipeColorBucket: null,
   });
-
-  const fernDatabase: Fern[] = fernDatabaseBase.map((fern) => ({
-    ...fern,
-    stipeRachisIndument: STIPE_RACHIS_BY_SCIENTIFIC[fern.scientific],
-    frondOutline: FROND_OUTLINE_BY_SCIENTIFIC[fern.scientific],
-  }));
 
   const fernMatchesFrondType = (fern: Fern, typeId: FrondTypeId | null) => {
     if (!typeId) return true;
@@ -179,31 +174,6 @@ const FernIdentifier = () => {
     } else {
       setIndumentSubStep(nextSubStep);
     }
-  };
-
-  const formatHabitat = (fern: Fern) =>
-    fern.habitat?.map(id => habitats.find(h => h.id === id)?.name).filter(Boolean).join(', ') || '—';
-
-  const formatGrowthPattern = (fern: Fern) => fern.growthPattern || '—';
-
-  const formatSoriType = (fern: Fern) => fern.soriType || '—';
-
-  const formatStipeRachisIndument = (fern: Fern) => {
-    const s = fern.stipeRachisIndument;
-    if (!s) return '—';
-    const surfaceLabel =
-      s.surface === 'plain' ? 'Plain (glabrous)' : s.surface === 'scales' ? 'Scales' : 'Hairs';
-    const groovedLabel =
-      s.grooved === 'yes' ? 'Grooved' : s.grooved === 'no' ? 'Not grooved' : 'Grooving variable';
-    const color = (s.color || '').trim() || '—';
-    return `${surfaceLabel}; color: ${color}; ${groovedLabel}`;
-  };
-
-  const formatFrondOutline = (fern: Fern) => {
-    const id = fern.frondOutline;
-    if (!id) return '—';
-    const def = FROND_OUTLINE_DEFINITIONS[id];
-    return def ? def.name : id;
   };
 
   /** Always show the region's species list first, even when it holds only one species. */
@@ -692,166 +662,17 @@ const FernIdentifier = () => {
     );
   };
 
-  const getSortedDatabase = () => {
-    const sorted = [...fernDatabase];
-    if (sortBy === 'common') {
-      return sorted.sort((a, b) => a.name.localeCompare(b.name));
-    } else {
-      return sorted.sort((a, b) => a.scientific.localeCompare(b.scientific));
-    }
-  };
-
   const renderStep = () => {
     if (showDatabase) {
-      const sortedFerns = getSortedDatabase();
-      const searchLower = databaseSearchQuery.trim().toLowerCase();
-      const filteredFerns = searchLower
-        ? sortedFerns.filter(fern => {
-            const name = (fern.name || '').toLowerCase();
-            const scientific = (fern.scientific || '').toLowerCase();
-            const features = (fern.features || '').toLowerCase();
-            const regionNames = fern.regions.map(r => regions.find(reg => reg.id === r)?.name || '').join(' ').toLowerCase();
-            const habitatNames = formatHabitat(fern).toLowerCase();
-            const growthText = (fern.growthPattern || '').toLowerCase();
-            const soriText = (fern.soriType || '').toLowerCase();
-            const stipeText = formatStipeRachisIndument(fern).toLowerCase();
-            const outlineText = formatFrondOutline(fern).toLowerCase();
-            const searchText = `${name} ${scientific} ${features} ${regionNames} ${habitatNames} ${growthText} ${soriText} ${stipeText} ${outlineText}`;
-            return searchText.includes(searchLower);
-          })
-        : sortedFerns;
       return (
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">Complete Fern Database</h2>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setSortBy('common')}
-                className={`px-3 py-1 text-sm rounded-lg transition ${
-                  sortBy === 'common' 
-                    ? 'bg-green-600 text-white' 
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                }`}
-              >
-                Common Name
-              </button>
-              <button
-                onClick={() => setSortBy('latin')}
-                className={`px-3 py-1 text-sm rounded-lg transition ${
-                  sortBy === 'latin' 
-                    ? 'bg-green-600 text-white' 
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                }`}
-              >
-                Latin Name
-              </button>
-            </div>
-          </div>
-          <div className="mb-4">
-            <input
-              type="text"
-              value={databaseSearchQuery}
-              onChange={e => setDatabaseSearchQuery(e.target.value)}
-              placeholder="Search by name, Latin name, features, growth, sori, stipe/rachis, frond outline, region, or habitat..."
-              className="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-green-500 focus:ring-2 focus:ring-green-200 focus:outline-none text-gray-800 placeholder-gray-400"
-              aria-label="Search database"
-            />
-          </div>
-          <p className="text-gray-600 mb-4">
-            {searchLower
-              ? `Showing ${filteredFerns.length} of ${fernDatabase.length} species. Click a species to show photos.`
-              : `All ${fernDatabase.length} species in the database. Click a species to show photos.`}
-          </p>
-          <div className="space-y-3 max-h-[32rem] overflow-y-auto pr-2">
-            {filteredFerns.length === 0 ? (
-              <p className="text-gray-500 py-6 text-center">No species match your search. Try different words.</p>
-            ) : (
-            filteredFerns.map((fern, idx) => {
-              const isExpanded = databaseExpandedScientific === fern.scientific;
-              const idImages = getFernIdImages(fern);
-              const hasPhotos = idImages.length > 0;
-              return (
-                <div
-                  key={idx}
-                  className={`border-2 rounded-lg p-4 transition ${hasPhotos ? 'cursor-pointer hover:border-green-400 hover:bg-green-50/50' : ''} ${isExpanded ? 'border-green-500 bg-green-50/70' : 'border-gray-200'}`}
-                  onClick={() => hasPhotos && setDatabaseExpandedScientific(isExpanded ? null : fern.scientific)}
-                  role={hasPhotos ? 'button' : undefined}
-                  tabIndex={hasPhotos ? 0 : undefined}
-                  onKeyDown={e => hasPhotos && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setDatabaseExpandedScientific(isExpanded ? null : fern.scientific))}
-                >
-                  <div className="flex items-start gap-3">
-                    <Leaf className="text-green-600 mt-1 flex-shrink-0" size={20} />
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-gray-800">{fern.name}</h3>
-                      <p className="text-sm text-gray-600 italic mb-2">{fern.scientific}</p>
-                      <p className="text-sm text-gray-700 mb-2">{fern.features}</p>
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">
-                          {(() => {
-                            const labels: Record<FrondTypeId, string> = {
-                              once: 'Once divided',
-                              pinnatifid: 'Pinnatifid',
-                              pinnatePinnatifid: 'Pinnate pinnatifid',
-                              twice: 'Twice divided',
-                              bipinnatePinnatifid: 'Bipinnate pinnatifid',
-                              thrice: 'Thrice+ divided',
-                              pedate: 'Pedate',
-                              simple: 'Undivided',
-                            };
-                            const primary = labels[fern.frondType] || 'Other';
-                            const altLabels = (fern.frondTypeAlternates || [])
-                              .map((id) => labels[id])
-                              .filter(Boolean);
-                            return altLabels.length ? `${primary} or ${altLabels.join(' or ')}` : primary;
-                          })()}
-                        </span>
-                        <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs">
-                          {fern.size === 'small' ? 'Small' : fern.size === 'medium' ? 'Medium' : 'Large'}
-                        </span>
-                        <span className="px-2 py-1 bg-amber-100 text-amber-700 rounded text-xs">
-                          {fern.texture === 'delicate' ? 'Delicate' : 
-                           fern.texture === 'leathery' ? 'Leathery' : 'Hairy'}
-                        </span>
-                      </div>
-                      <div className="mt-2 text-xs text-gray-500">
-                        Regions: {fern.regions.map(r => 
-                          regions.find(reg => reg.id === r)?.name
-                        ).join(', ')}
-                      </div>
-                      <div className="mt-1 text-xs text-gray-500">
-                        Habitat: {formatHabitat(fern)}
-                      </div>
-                      <div className="mt-1 text-xs text-gray-500">
-                        Growth: {formatGrowthPattern(fern)}
-                      </div>
-                      <div className="mt-1 text-xs text-gray-500">
-                        Sori: {formatSoriType(fern)}
-                      </div>
-                      <div className="mt-1 text-xs text-gray-500">
-                        Stipe/rachis: {formatStipeRachisIndument(fern)}
-                      </div>
-                      <div className="mt-1 text-xs text-gray-500">
-                        Frond outline: {formatFrondOutline(fern)}
-                      </div>
-                      <InaturalistSpeciesLink scientificName={fern.scientific} className="mt-2 text-sm" />
-                      {isExpanded && hasPhotos && (
-                        <div className="mt-4 pt-4 border-t border-green-200">
-                          <p className="text-xs font-medium text-green-800 mb-2">Photos</p>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            {idImages.map((img, i) => (
-                              <ClickableImg key={i} src={img.src} alt={img.alt} className="rounded-lg w-full object-cover max-h-40 shadow-sm" />
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-            )}
-          </div>
-        </div>
+        <FernDatabase
+          searchQuery={databaseSearchQuery}
+          onSearchQueryChange={setDatabaseSearchQuery}
+          sortBy={sortBy}
+          onSortByChange={setSortBy}
+          expandedScientific={databaseExpandedScientific}
+          onExpandedChange={setDatabaseExpandedScientific}
+        />
       );
     }
 
