@@ -28,6 +28,9 @@ jobs:
       - name: List image assets (diagnostic)
         run: ls -la pictures/Id/ 2>/dev/null || true
 
+      - name: Check types
+        run: npm run typecheck
+
       - name: Build
         run: npx vite build
 

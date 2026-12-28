@@ -2,7 +2,17 @@
  * Horsetail (Equisetum) and clubmoss reference databases.
  * Extracted from src/FernIdentifier.tsx.
  */
-export const HORSETAIL_DATABASE = [
+export type Horsetail = {
+  subgenus: string;
+  subgenusLabel: string;
+  scientificName: string;
+  commonName: string;
+  primaryRange: string;
+  branching: 'branched' | 'unbranched';
+  description?: string;
+};
+
+export const HORSETAIL_DATABASE: Horsetail[] = [
   { subgenus: 'Equisetum', subgenusLabel: 'Subgenus Equisetum (True Horsetails)', scientificName: 'E. arvense', commonName: 'Field Horsetail', primaryRange: 'Circumboreal (Northern Hemisphere)', branching: 'branched', description: 'Field horsetail has a sterile and a fertile form. The sterile form is green with whorls. The fertile form is only seen in spring for a few weeks. It does not have any chlorophyll. The single strobilus is covered in hexagons that open to reveal and release the spores.' },
   { subgenus: 'Equisetum', subgenusLabel: 'Subgenus Equisetum (True Horsetails)', scientificName: 'E. bogotense', commonName: 'Andean Horsetail', primaryRange: 'Central & South America', branching: 'branched' },
   { subgenus: 'Equisetum', subgenusLabel: 'Subgenus Equisetum (True Horsetails)', scientificName: 'E. diffusum', commonName: 'Himalayan Horsetail', primaryRange: 'Himalayan region', branching: 'branched' },

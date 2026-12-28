@@ -2,6 +2,11 @@
 
 Newest first. Entries before version 0.6 were compiled from the project's commit history.
 
+## 28 December 2026
+
+- Fixed all 165 type errors. The site looks and works the same.
+- The build now checks types first, so a push with a type error is not published.
+
 ## Version 0.7, 25 December 2026
 
 - Added the missing pinnate pinnatifid drawing to the advanced frond division lesson.

@@ -1,3 +1,5 @@
+import type { FernSpecies } from './fernSpecies';
+
 /**
  * Static option lists and sori-bucket classifier used by the identifier wizard.
  * Extracted from src/FernIdentifier.tsx.
@@ -31,8 +33,15 @@ export const textures = [
   { id: 'hairy', name: 'Fuzzy/Hairy', description: 'Visible hairs on fronds or stems' }
 ];
 
+export type SoriBucket = {
+  id: string;
+  name: string;
+  description: string;
+  test: (soriType: string) => boolean;
+};
+
 /** Classifier for the identifier “sori type” step; order is first-match. */
-export const identifierSoriBuckets = [
+export const identifierSoriBuckets: SoriBucket[] = [
   {
     id: 'fertile-spike-separate',
     name: 'Spikes or separate fertile fronds',
@@ -127,7 +136,7 @@ export const identifierSoriBuckets = [
   }
 ];
 
-export function getIdentifierSoriBucket(fern) {
+export function getIdentifierSoriBucket(fern: Pick<FernSpecies, 'soriType'>): string {
   const raw = fern.soriType || '';
   for (const b of identifierSoriBuckets) {
     if (b.test(raw)) return b.id;

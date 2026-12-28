@@ -5,12 +5,22 @@ import { getLatinName } from './latinNames';
 import { ProjectDocs } from './components/ProjectDocs';
 import { InaturalistSpeciesLink } from './components/InaturalistSpeciesLink';
 import { getFernIdImages, getHorsetailIdImages, getClubmossIdImages } from './data/idImages';
-import { frondTypes } from './data/frondTypes';
+import { frondTypes, type FrondTypeId } from './data/frondTypes';
 import { anatomySlides } from './data/anatomySlides';
-import { STIPE_RACHIS_BY_SCIENTIFIC, inferStipeColorBucket } from './fernStipeRachisIndument';
-import { FROND_OUTLINE_BY_SCIENTIFIC, FROND_OUTLINE_DEFINITIONS, FROND_OUTLINE_ORDER } from './fernFrondOutline';
-import { fernDatabaseBase } from './data/fernSpecies';
-import { HORSETAIL_DATABASE, CLUBMOSS_DATABASE } from './data/lycophyteDatabase';
+import {
+  STIPE_RACHIS_BY_SCIENTIFIC,
+  inferStipeColorBucket,
+  type StipeColorBucketId,
+  type StipeRachisIndument,
+} from './fernStipeRachisIndument';
+import {
+  FROND_OUTLINE_BY_SCIENTIFIC,
+  FROND_OUTLINE_DEFINITIONS,
+  FROND_OUTLINE_ORDER,
+  type FrondOutlineId,
+} from './fernFrondOutline';
+import { fernDatabaseBase, type FernSpecies } from './data/fernSpecies';
+import { HORSETAIL_DATABASE, CLUBMOSS_DATABASE, type Horsetail } from './data/lycophyteDatabase';
 import { regions, habitats, textures, identifierSoriBuckets, getIdentifierSoriBucket } from './data/identifierOptions';
 import {
   QuizQuestion,
@@ -43,7 +53,7 @@ const INTRO_LINES = [
   'Enjoy.',
   '',
   '[This is an early, early development version]',
-  'Version 0.7  25Dec26',
+  'Version 0.7  28Dec26',
   '@fernleaf07.bsky.social',
 ];
 
@@ -51,6 +61,27 @@ const INTRO_LINES = [
 const SPARSE_REGION_LIMIT = 10;
 
 const LYCOPHYTE_INTRO_PARAGRAPH = `Ferns, lycophytes, and horsetails all reproduce by spores, but they look very different. Ferns have fronds with pinnae and sori; lycophytes have tiny leaves and spore cones (strobili); horsetails have hollow jointed stems and no true fronds. If you've found a plant that doesn't match fern structure, it may be a lycophyte or horsetail—and those use different keys and terms. This section outlines their morphology so you know which kind of key to use.`;
+
+/** A species record with its stipe/rachis and outline data attached. */
+type Fern = FernSpecies & {
+  stipeRachisIndument?: StipeRachisIndument;
+  frondOutline?: FrondOutlineId;
+};
+
+/** Answers chosen so far in the identifier; null means not answered. */
+type Selections = {
+  region: string | null;
+  frondType: FrondTypeId | null;
+  soriPresent: 'yes' | 'no' | null;
+  soriBucket: string | null;
+  frondOutline: FrondOutlineId | null;
+  stipeSurface: StipeRachisIndument['surface'] | null;
+  stipeGroovedUser: 'channelled' | 'smooth' | 'skip' | null;
+  stipeColorBucket: StipeColorBucketId | 'skip' | null;
+};
+
+/** One answer button in the stipe/rachis steps. */
+type WizardOption<Id> = { id: Id; name: string; description: string };
 
 const FernIdentifier = () => {
   /** Single onboarding step before the Fern vs Lycophytes choice (avoids conflicting flags). */
@@ -62,13 +93,13 @@ const FernIdentifier = () => {
   const [showHorsetailDetails, setShowHorsetailDetails] = useState(false);
   const [showHorsetailDatabase, setShowHorsetailDatabase] = useState(false);
   const [horsetailSearchQuery, setHorsetailSearchQuery] = useState('');
-  const [horsetailExpandedScientific, setHorsetailExpandedScientific] = useState(null);
-  const [horsetailDetailsBranchingChoice, setHorsetailDetailsBranchingChoice] = useState(null);
+  const [horsetailExpandedScientific, setHorsetailExpandedScientific] = useState<string | null>(null);
+  const [horsetailDetailsBranchingChoice, setHorsetailDetailsBranchingChoice] = useState<Horsetail['branching'] | null>(null);
   const [showClubmossesUnderConstruction, setShowClubmossesUnderConstruction] = useState(false);
   const [showClubmossDetails, setShowClubmossDetails] = useState(false);
   const [showClubmossDatabase, setShowClubmossDatabase] = useState(false);
   const [clubmossSearchQuery, setClubmossSearchQuery] = useState('');
-  const [clubmossExpandedScientific, setClubmossExpandedScientific] = useState(null);
+  const [clubmossExpandedScientific, setClubmossExpandedScientific] = useState<string | null>(null);
   const [showSpikeMossesMorphology, setShowSpikeMossesMorphology] = useState(false);
   const [showSpikeMossDetails, setShowSpikeMossDetails] = useState(false);
   const [showQuillwortsMorphology, setShowQuillwortsMorphology] = useState(false);
@@ -83,11 +114,11 @@ const FernIdentifier = () => {
   /** Sub-step within wizard step 5 (stipe/rachis): 0 = surface, 1 = grooved, 2 = color. */
   const [indumentSubStep, setIndumentSubStep] = useState(0);
   const [showDatabase, setShowDatabase] = useState(false);
-  const [databaseExpandedScientific, setDatabaseExpandedScientific] = useState(null);
-  const [identifierSpeciesExpandedScientific, setIdentifierSpeciesExpandedScientific] = useState(null);
+  const [databaseExpandedScientific, setDatabaseExpandedScientific] = useState<string | null>(null);
+  const [identifierSpeciesExpandedScientific, setIdentifierSpeciesExpandedScientific] = useState<string | null>(null);
   const [databaseSearchQuery, setDatabaseSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('common');
-  const [selections, setSelections] = useState({
+  const [selections, setSelections] = useState<Selections>({
     region: null,
     frondType: null,
     soriPresent: null,
@@ -98,19 +129,19 @@ const FernIdentifier = () => {
     stipeColorBucket: null,
   });
 
-  const fernDatabase = fernDatabaseBase.map((fern) => ({
+  const fernDatabase: Fern[] = fernDatabaseBase.map((fern) => ({
     ...fern,
     stipeRachisIndument: STIPE_RACHIS_BY_SCIENTIFIC[fern.scientific],
     frondOutline: FROND_OUTLINE_BY_SCIENTIFIC[fern.scientific],
   }));
 
-  const fernMatchesFrondType = (fern, typeId) => {
+  const fernMatchesFrondType = (fern: Fern, typeId: FrondTypeId | null) => {
     if (!typeId) return true;
     if (fern.frondType === typeId) return true;
     return (fern.frondTypeAlternates || []).includes(typeId);
   };
 
-  const getMatchesFor = (sel) => {
+  const getMatchesFor = (sel: Selections) => {
     return fernDatabase.filter(fern => {
       if (sel.region && !fern.regions.includes(sel.region)) return false;
       if (sel.frondType && !fernMatchesFrondType(fern, sel.frondType)) return false;
@@ -140,7 +171,7 @@ const FernIdentifier = () => {
 
   const RESULTS_STEP = 7;
 
-  const advanceOrResults = (nextSelections, defaultNextStep) => {
+  const advanceOrResults = (nextSelections: Selections, defaultNextStep: number) => {
     if (getMatchesFor(nextSelections).length === 1) {
       setStep(RESULTS_STEP);
     } else {
@@ -148,12 +179,12 @@ const FernIdentifier = () => {
     }
   };
 
-  const applySelectionAndAdvance = (nextSelections, defaultNextStep) => {
+  const applySelectionAndAdvance = (nextSelections: Selections, defaultNextStep: number) => {
     setSelections(nextSelections);
     advanceOrResults(nextSelections, defaultNextStep);
   };
 
-  const applySelectionAndAdvanceIndument = (nextSelections, nextSubStep) => {
+  const applySelectionAndAdvanceIndument = (nextSelections: Selections, nextSubStep: number) => {
     setSelections(nextSelections);
     if (getMatchesFor(nextSelections).length === 1) {
       setStep(RESULTS_STEP);
@@ -162,14 +193,14 @@ const FernIdentifier = () => {
     }
   };
 
-  const formatHabitat = (fern) =>
+  const formatHabitat = (fern: Fern) =>
     fern.habitat?.map(id => habitats.find(h => h.id === id)?.name).filter(Boolean).join(', ') || '—';
 
-  const formatGrowthPattern = (fern) => fern.growthPattern || '—';
+  const formatGrowthPattern = (fern: Fern) => fern.growthPattern || '—';
 
-  const formatSoriType = (fern) => fern.soriType || '—';
+  const formatSoriType = (fern: Fern) => fern.soriType || '—';
 
-  const formatStipeRachisIndument = (fern) => {
+  const formatStipeRachisIndument = (fern: Fern) => {
     const s = fern.stipeRachisIndument;
     if (!s) return '—';
     const surfaceLabel =
@@ -180,7 +211,7 @@ const FernIdentifier = () => {
     return `${surfaceLabel}; color: ${color}; ${groovedLabel}`;
   };
 
-  const formatFrondOutline = (fern) => {
+  const formatFrondOutline = (fern: Fern) => {
     const id = fern.frondOutline;
     if (!id) return '—';
     const def = FROND_OUTLINE_DEFINITIONS[id];
@@ -188,15 +219,15 @@ const FernIdentifier = () => {
   };
 
   /** Always show the region's species list first, even when it holds only one species. */
-  const handleRegionSelect = (regionId) => {
+  const handleRegionSelect = (regionId: string) => {
     setSelections({ ...selections, region: regionId });
     setStep(1);
   };
 
-  const countRegionSpecies = (regionId) =>
+  const countRegionSpecies = (regionId: string) =>
     fernDatabase.filter((fern) => fern.regions.includes(regionId)).length;
 
-  const handleSelect = (category, value) => {
+  const handleSelect = <K extends keyof Selections>(category: K, value: Selections[K]) => {
     applySelectionAndAdvance({ ...selections, [category]: value }, step + 1);
   };
 
@@ -769,7 +800,7 @@ const FernIdentifier = () => {
                       <div className="flex flex-wrap gap-1 mt-2">
                         <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">
                           {(() => {
-                            const labels = {
+                            const labels: Record<FrondTypeId, string> = {
                               once: 'Once divided',
                               pinnatifid: 'Pinnatifid',
                               pinnatePinnatifid: 'Pinnate pinnatifid',
@@ -936,11 +967,7 @@ const FernIdentifier = () => {
                 className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-left flex items-center gap-4"
               >
                 <div className="flex-shrink-0 w-20 h-24 bg-green-50 rounded-lg p-2 flex items-center justify-center overflow-hidden">
-                  {type.image ? (
-                    <img src={type.image} alt={type.name} className="w-full h-full object-contain" />
-                  ) : (
-                    <div dangerouslySetInnerHTML={{ __html: type.svg }} className="w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain" />
-                  )}
+                  <img src={type.image} alt={type.name} className="w-full h-full object-contain" />
                 </div>
                 <div className="flex-1">
                   <div className="font-semibold text-gray-800">{type.name}</div>
@@ -996,7 +1023,7 @@ const FernIdentifier = () => {
             <button
               type="button"
               onClick={() => {
-                const next = { ...selections, soriPresent: 'no', soriBucket: null };
+                const next: Selections = { ...selections, soriPresent: 'no', soriBucket: null };
                 setSelections(next);
                 setIndumentSubStep(0);
                 advanceOrResults(next, 5);
@@ -1123,7 +1150,7 @@ const FernIdentifier = () => {
           </ul>
         </>
       );
-      const surfaceOptions = [
+      const surfaceOptions: WizardOption<StipeRachisIndument['surface']>[] = [
         {
           id: 'plain',
           name: 'Plain (glabrous)',
@@ -1140,7 +1167,7 @@ const FernIdentifier = () => {
           description: 'Hairs, fuzz, or woolly coat on the stipe or rachis (not just on fiddleheads).',
         },
       ];
-      const groovedOptions = [
+      const groovedOptions: WizardOption<NonNullable<Selections['stipeGroovedUser']>>[] = [
         {
           id: 'channelled',
           name: 'Grooved or channelled',
@@ -1157,7 +1184,7 @@ const FernIdentifier = () => {
           description: 'Do not use rachis grooving to narrow results.',
         },
       ];
-      const colorOptions = [
+      const colorOptions: WizardOption<NonNullable<Selections['stipeColorBucket']>>[] = [
         {
           id: 'green-straw',
           name: 'Mostly green or light',
@@ -1676,7 +1703,7 @@ const FernIdentifier = () => {
     );
   }
 
-  const renderUnderConstructionPage = (onBack) => (
+  const renderUnderConstructionPage = (onBack: () => void) => (
     <ImageLightboxProvider>
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
         <div className="max-w-2xl mx-auto">
@@ -1706,7 +1733,7 @@ const FernIdentifier = () => {
           return text.includes(searchLower);
         })
       : HORSETAIL_DATABASE;
-    const bySubgenus = filtered.reduce((acc, h) => {
+    const bySubgenus = filtered.reduce<Record<string, Horsetail[]>>((acc, h) => {
       if (!acc[h.subgenusLabel]) acc[h.subgenusLabel] = [];
       acc[h.subgenusLabel].push(h);
       return acc;
