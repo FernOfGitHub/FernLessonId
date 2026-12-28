@@ -10,6 +10,7 @@ import {
   SECTION_TITLES,
   buildLessonSteps,
 } from '../data/quizContent';
+import { clearLessonProgress, loadLessonProgress, saveLessonProgress } from '../data/lessonProgress';
 import { goBackToPage, goToPage, type LessonPage } from '../pages';
 
 const LESSON_STEPS = buildLessonSteps(anatomySlides.length);
@@ -27,6 +28,20 @@ function pageForStep(stepIndex: number): LessonPage {
 /** The first lesson step at an address. */
 const stepForPage = (page: LessonPage) =>
   Math.max(0, LESSON_STEPS.findIndex((_, stepIndex) => pageForStep(stepIndex) === page));
+
+/** Where the learner left off on an earlier visit, or null if there is nothing to continue. */
+function savedLessonStep(): number | null {
+  const saved = loadLessonProgress();
+  const stepIndex = LESSON_STEPS.findIndex((_, i) => pageForStep(i) === saved);
+  return stepIndex > 0 ? stepIndex : null;
+}
+
+function describeStep(stepIndex: number): string {
+  const step = LESSON_STEPS[stepIndex];
+  if (step.type === 'content') return anatomySlides[step.slideIndex].title;
+  if (step.type === 'practice') return `${SECTION_TITLES[step.sectionIndex]} practice quiz`;
+  return 'Final Quiz';
+}
 
 type LessonSectionProps = {
   page: LessonPage;
@@ -49,6 +64,16 @@ export function LessonSection({ page, onFinish }: LessonSectionProps) {
   /** Final quiz: whether the latest answer to each question was correct, so redoing one never counts twice. */
   const [finalQuizResults, setFinalQuizResults] = useState<Record<number, boolean>>({});
   const finalQuizScore = Object.values(finalQuizResults).filter(Boolean).length;
+
+  /** Offered on the first slide only, until the learner moves on. */
+  const [resumeStep, setResumeStep] = useState(savedLessonStep);
+
+  useEffect(() => {
+    if (lessonStepIndex === 0) return;
+    setResumeStep(null);
+    if (lessonStepIndex === LESSON_STEPS.length - 1) clearLessonProgress();
+    else saveLessonProgress(page);
+  }, [lessonStepIndex, page]);
 
   const currentLessonStep = LESSON_STEPS[lessonStepIndex];
   const isContentStep = currentLessonStep?.type === 'content';
@@ -347,6 +372,20 @@ export function LessonSection({ page, onFinish }: LessonSectionProps) {
           />
         </div>
       </div>
+      {isFirstStep && resumeStep !== null && (
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-gray-700">
+            Last time you got to <strong>{describeStep(resumeStep)}</strong>.
+          </p>
+          <button
+            type="button"
+            onClick={() => goToPage(pageForStep(resumeStep))}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
+          >
+            Continue where you left off
+          </button>
+        </div>
+      )}
       <div className="min-h-[280px]">
         <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
           <SlideIcon size={22} className="text-green-600" />
