@@ -2,11 +2,11 @@
 
 Newest first. Entries before version 0.6 were compiled from the project's commit history.
 
-## 28 December 2026
+## Version 0.8, 28 December 2026
 
 - Fixed all 165 type errors. The site looks and works the same.
 - The build now checks types first, so a push with a type error is not published.
-- Moved the lessons and quizzes, fern database, horsetail, clubmoss, spike moss and quillwort pages into their own code files. The pages look and work the same.
+- Moved the lessons and quizzes, fern identifier, fern database, horsetail, clubmoss, spike moss and quillwort pages into their own code files. The pages look and work the same.
 - Fixed the final quiz score. Going back and answering a question again no longer counts it twice; your latest answer is the one that counts.
 
 ## Version 0.7, 25 December 2026
