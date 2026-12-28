@@ -4,6 +4,7 @@ Newest first. Entries before version 0.6 were compiled from the project's commit
 
 ## 28 December 2026
 
+- The drawings now download much faster, which helps most on a phone with a weak signal. They look the same.
 - Each main page now has its own address, so you can bookmark or share a page such as the fern database.
 - Each lesson topic, practice quiz and fern in the database has its own address too, so you can link straight to one.
 - The fern lesson remembers where you left off. When you open it again, the first slide offers to continue from there. This is saved only in your own browser.
