@@ -31,9 +31,6 @@ export function IdentifierSteps({ identifier }: { identifier: FernIdentifierStat
     step,
     indumentSubStep,
     selections,
-    setSelections,
-    setIndumentSubStep,
-    advanceOrResults,
     applySelectionAndAdvance,
     applySelectionAndAdvanceIndument,
     handleRegionSelect,
@@ -118,7 +115,7 @@ export function IdentifierSteps({ identifier }: { identifier: FernIdentifierStat
         </ul>
         <button
           type="button"
-          onClick={() => advanceOrResults(selections, 2)}
+          onClick={() => applySelectionAndAdvance(selections, 2)}
           className="w-full sm:w-auto px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
         >
           {onlyOne ? 'View this species' : 'Continue to frond division'}
@@ -198,9 +195,7 @@ export function IdentifierSteps({ identifier }: { identifier: FernIdentifierStat
             type="button"
             onClick={() => {
               const next: Selections = { ...selections, soriPresent: 'no', soriBucket: null };
-              setSelections(next);
-              setIndumentSubStep(0);
-              advanceOrResults(next, 5);
+              applySelectionAndAdvance(next, 5);
             }}
             className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-left"
           >
@@ -290,9 +285,7 @@ export function IdentifierSteps({ identifier }: { identifier: FernIdentifierStat
                 type="button"
                 onClick={() => {
                   const next = { ...selections, frondOutline: id };
-                  setSelections(next);
-                  setIndumentSubStep(0);
-                  advanceOrResults(next, 6);
+                  applySelectionAndAdvance(next, 6);
                 }}
                 className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition text-left"
               >

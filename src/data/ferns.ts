@@ -44,3 +44,6 @@ export const formatFrondOutline = (fern: Fern) => {
   const def = FROND_OUTLINE_DEFINITIONS[id];
   return def ? def.name : id;
 };
+
+/** Name used in a fern's address, such as osmunda-regalis in #/ferns/database/osmunda-regalis. */
+export const fernSlug = (scientificName: string) => scientificName.toLowerCase().replace(/[^a-z]+/g, '-');

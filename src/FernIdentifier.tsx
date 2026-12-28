@@ -9,7 +9,7 @@ import { HorsetailSection } from './components/HorsetailSection';
 import { ClubmossSection } from './components/ClubmossSection';
 import { SpikeMossSection } from './components/SpikeMossSection';
 import { QuillwortSection } from './components/QuillwortSection';
-import { goToPage, usePage } from './pages';
+import { goBackToPage, goToPage, usePage } from './pages';
 
 import clubmossHorsetailImg from '../pictures/anatomy/clubmoss-horsetail.png';
 
@@ -36,7 +36,6 @@ const FernIdentifier = () => {
   const [horsetailExpandedScientific, setHorsetailExpandedScientific] = useState<string | null>(null);
   const [clubmossSearchQuery, setClubmossSearchQuery] = useState('');
   const [clubmossExpandedScientific, setClubmossExpandedScientific] = useState<string | null>(null);
-  const [databaseExpandedScientific, setDatabaseExpandedScientific] = useState<string | null>(null);
   const [databaseSearchQuery, setDatabaseSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<FernSortOrder>('common');
 
@@ -87,7 +86,7 @@ const FernIdentifier = () => {
   }
 
   if (page === 'about') {
-    return <ProjectDocs onBack={() => goToPage('')} />;
+    return <ProjectDocs onBack={() => goBackToPage('')} />;
   }
 
   if (page === 'quotes') {
@@ -245,7 +244,7 @@ const FernIdentifier = () => {
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => goToPage('start')}
+                onClick={() => goBackToPage('start')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -281,7 +280,7 @@ const FernIdentifier = () => {
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-6 overflow-y-auto">
               <button
-                onClick={() => goToPage('lycophytes')}
+                onClick={() => goBackToPage('lycophytes')}
                 className="flex items-center gap-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 mb-4 w-fit transition"
               >
                 <ChevronLeft size={20} />
@@ -391,8 +390,6 @@ const FernIdentifier = () => {
         onSearchQueryChange: setDatabaseSearchQuery,
         sortBy,
         onSortByChange: setSortBy,
-        expandedScientific: databaseExpandedScientific,
-        onExpandedChange: setDatabaseExpandedScientific,
       }}
     />
   );

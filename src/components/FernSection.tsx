@@ -7,23 +7,43 @@ import type { FernIdentifierState } from './useFernIdentifier';
 import { frondTypes } from '../data/frondTypes';
 import { regions, identifierSoriBuckets } from '../data/identifierOptions';
 import { FROND_OUTLINE_DEFINITIONS } from '../fernFrondOutline';
-import { goToPage } from '../pages';
+import {
+  goBackToPage,
+  goToPage,
+  replacePage,
+  type DatabasePage,
+  type IdentifierPage,
+  type LessonPage,
+} from '../pages';
 
 type FernSectionProps = {
-  page: 'ferns/lesson' | 'ferns/identify' | 'ferns/database';
+  page: LessonPage | IdentifierPage | DatabasePage;
   /** Identifier step and answers; kept by the parent so they survive leaving this section. */
   identifier: FernIdentifierState;
-  /** Database search, sort order and open entry; kept by the parent so they survive leaving this section. */
-  databaseProps: FernDatabaseProps;
+  /** Database search and sort order; kept by the parent so they survive leaving this section. */
+  databaseProps: Omit<FernDatabaseProps, 'openFern' | 'onOpenFernChange'>;
 };
+
+const DATABASE = 'ferns/database';
+const isLessonPage = (page: FernSectionProps['page']): page is LessonPage => page.startsWith('ferns/lesson');
 
 /**
  * Fern tutorial: the lesson, then the identifier, with the fern database available alongside it.
  * Extracted from src/FernIdentifier.tsx.
  */
 export function FernSection({ page, identifier, databaseProps }: FernSectionProps) {
-  const showLesson = page === 'ferns/lesson';
-  const showDatabase = page === 'ferns/database';
+  const lessonPage = isLessonPage(page) ? page : null;
+  const showLesson = lessonPage !== null;
+  const showDatabase = page.startsWith(DATABASE);
+  const openFern = page.startsWith(`${DATABASE}/`) ? page.slice(DATABASE.length + 1) : null;
+
+  /** Closing a fern returns to the list. Switching ferns takes the first one's place, so Back closes it. */
+  const handleOpenFernChange = (slug: string | null) => {
+    if (!slug) goBackToPage(DATABASE);
+    else if (openFern) replacePage(`${DATABASE}/${slug}`);
+    else goToPage(`${DATABASE}/${slug}`);
+  };
+
   const { step, selections, handleBack, handleReset } = identifier;
 
   return (
@@ -48,7 +68,7 @@ export function FernSection({ page, identifier, databaseProps }: FernSectionProp
               )}
               {!showLesson && (
                 <button
-                  onClick={() => goToPage(showDatabase ? 'ferns/identify' : 'ferns/database')}
+                  onClick={() => (showDatabase ? identifier.open() : goToPage(DATABASE))}
                   className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
                 >
                   <Database size={18} />
@@ -58,10 +78,9 @@ export function FernSection({ page, identifier, databaseProps }: FernSectionProp
               <button
                 onClick={() => {
                   if (showLesson) {
-                    goToPage('ferns/identify');
+                    identifier.open();
                   } else if (step > 0) {
                     handleReset();
-                    goToPage('ferns/identify');
                   } else {
                     goToPage('start');
                   }
@@ -149,10 +168,10 @@ export function FernSection({ page, identifier, databaseProps }: FernSectionProp
           )}
 
           <div className="mb-8">
-            {showLesson ? (
-              <LessonSection onFinish={() => goToPage('ferns/identify')} />
+            {lessonPage ? (
+              <LessonSection page={lessonPage} onFinish={identifier.open} />
             ) : showDatabase ? (
-              <FernDatabase {...databaseProps} />
+              <FernDatabase {...databaseProps} openFern={openFern} onOpenFernChange={handleOpenFernChange} />
             ) : (
               <IdentifierSteps identifier={identifier} />
             )}
@@ -161,7 +180,7 @@ export function FernSection({ page, identifier, databaseProps }: FernSectionProp
           {!showLesson && step > 0 && (
             <div className="flex gap-3">
               <button
-                onClick={handleBack}
+                onClick={showDatabase ? identifier.open : handleBack}
                 className="flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
               >
                 <ChevronLeft size={20} />

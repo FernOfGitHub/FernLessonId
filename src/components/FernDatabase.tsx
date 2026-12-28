@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { Leaf } from 'lucide-react';
 import { ClickableImg } from './ImageLightbox';
 import { InaturalistSpeciesLink } from './InaturalistSpeciesLink';
 import {
   fernDatabase,
+  fernSlug,
   formatFrondOutline,
   formatGrowthPattern,
   formatHabitat,
@@ -16,13 +18,14 @@ import { regions } from '../data/identifierOptions';
 export type FernSortOrder = 'common' | 'latin';
 
 export type FernDatabaseProps = {
-  /** Search text, sort order and open entry are kept by the parent so they survive hiding the database. */
+  /** Search text and sort order are kept by the parent so they survive hiding the database. */
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   sortBy: FernSortOrder;
   onSortByChange: (sortBy: FernSortOrder) => void;
-  expandedScientific: string | null;
-  onExpandedChange: (scientificName: string | null) => void;
+  /** The fern named in the address, as given by fernSlug. */
+  openFern: string | null;
+  onOpenFernChange: (slug: string | null) => void;
 };
 
 /**
@@ -34,9 +37,22 @@ export function FernDatabase({
   onSearchQueryChange,
   sortBy,
   onSortByChange,
-  expandedScientific,
-  onExpandedChange,
+  openFern,
+  onOpenFernChange,
 }: FernDatabaseProps) {
+  const openFernRef = useRef<HTMLDivElement>(null);
+  const clickedFern = useRef<string | null>(null);
+  const toggleFern = (slug: string) => {
+    clickedFern.current = slug;
+    onOpenFernChange(openFern === slug ? null : slug);
+  };
+
+  // Bring the fern into view when it was opened by its address rather than by clicking it in the list.
+  useEffect(() => {
+    if (openFern && openFern !== clickedFern.current) openFernRef.current?.scrollIntoView({ block: 'center' });
+    clickedFern.current = null;
+  }, [openFern]);
+
   const getSortedDatabase = () => {
     const sorted = [...fernDatabase];
     if (sortBy === 'common') {
@@ -110,17 +126,19 @@ export function FernDatabase({
           <p className="text-gray-500 py-6 text-center">No species match your search. Try different words.</p>
         ) : (
         filteredFerns.map((fern, idx) => {
-          const isExpanded = expandedScientific === fern.scientific;
+          const slug = fernSlug(fern.scientific);
+          const isExpanded = openFern === slug;
           const idImages = getFernIdImages(fern);
           const hasPhotos = idImages.length > 0;
           return (
             <div
               key={idx}
+              ref={isExpanded ? openFernRef : undefined}
               className={`border-2 rounded-lg p-4 transition ${hasPhotos ? 'cursor-pointer hover:border-green-400 hover:bg-green-50/50' : ''} ${isExpanded ? 'border-green-500 bg-green-50/70' : 'border-gray-200'}`}
-              onClick={() => hasPhotos && onExpandedChange(isExpanded ? null : fern.scientific)}
+              onClick={() => hasPhotos && toggleFern(slug)}
               role={hasPhotos ? 'button' : undefined}
               tabIndex={hasPhotos ? 0 : undefined}
-              onKeyDown={e => hasPhotos && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onExpandedChange(isExpanded ? null : fern.scientific))}
+              onKeyDown={e => hasPhotos && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggleFern(slug))}
             >
               <div className="flex items-start gap-3">
                 <Leaf className="text-green-600 mt-1 flex-shrink-0" size={20} />
@@ -178,7 +196,12 @@ export function FernDatabase({
                   </div>
                   <InaturalistSpeciesLink scientificName={fern.scientific} className="mt-2 text-sm" />
                   {isExpanded && hasPhotos && (
-                    <div className="mt-4 pt-4 border-t border-green-200">
+                    <div
+                      className="mt-4 pt-4 border-t border-green-200"
+                      // Enlarging a photo should not also close the fern.
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
                       <p className="text-xs font-medium text-green-800 mb-2">Photos</p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {idImages.map((img, i) => (

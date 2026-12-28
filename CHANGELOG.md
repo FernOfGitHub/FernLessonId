@@ -5,8 +5,10 @@ Newest first. Entries before version 0.6 were compiled from the project's commit
 ## 28 December 2026
 
 - Each main page now has its own address, so you can bookmark or share a page such as the fern database.
+- Each lesson topic, practice quiz and fern in the database has its own address too, so you can link straight to one.
 - The browser's Back and Forward buttons now move between pages.
-- Leaving the fern identifier and coming back keeps your answers. Refreshing the page still clears them.
+- In the fern identifier, Back takes you to the previous question with its answer cleared, ready to answer again.
+- Your identifier answers are kept if you leave and come back, or refresh the page.
 
 ## Version 0.8, 28 December 2026
 

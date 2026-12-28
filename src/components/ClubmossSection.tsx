@@ -3,7 +3,7 @@ import { ImageLightboxProvider, ClickableImg } from './ImageLightbox';
 import { InaturalistSpeciesLink } from './InaturalistSpeciesLink';
 import { getClubmossIdImages } from '../data/idImages';
 import { CLUBMOSS_DATABASE } from '../data/lycophyteDatabase';
-import { goToPage } from '../pages';
+import { goBackToPage, goToPage } from '../pages';
 import clubmossPlantImg from '../../pictures/anatomy/clubmoss-plant.jpg';
 import clubmossStroboliImg from '../../pictures/anatomy/clubmoss-stroboli.jpg';
 
@@ -41,7 +41,7 @@ export function ClubmossSection({
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => goToPage('clubmosses/details')}
+                onClick={() => goBackToPage('clubmosses/details')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -116,7 +116,7 @@ export function ClubmossSection({
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => goToPage('clubmosses')}
+                onClick={() => goBackToPage('clubmosses')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -154,7 +154,7 @@ export function ClubmossSection({
         <div className="max-w-2xl mx-auto">
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <button
-              onClick={() => goToPage('lycophytes/groups')}
+              onClick={() => goBackToPage('lycophytes/groups')}
               className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
             >
               <ChevronLeft size={20} />

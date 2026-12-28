@@ -4,7 +4,7 @@ import { ImageLightboxProvider, ClickableImg } from './ImageLightbox';
 import { InaturalistSpeciesLink } from './InaturalistSpeciesLink';
 import { getHorsetailIdImages } from '../data/idImages';
 import { HORSETAIL_DATABASE, type Horsetail } from '../data/lycophyteDatabase';
-import { goToPage } from '../pages';
+import { goBackToPage, goToPage } from '../pages';
 import horsetailBranchedImg from '../../pictures/anatomy/horsetail-branched.jpg';
 import horsetailUnbranchedImg from '../../pictures/anatomy/horsetail-unbranched.jpg';
 import horsetailSegmentsImg from '../../pictures/anatomy/horsetail-segments.jpg';
@@ -54,7 +54,7 @@ export function HorsetailSection({
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => goToPage('horsetails/details')}
+                onClick={() => goBackToPage('horsetails/details')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -148,7 +148,7 @@ export function HorsetailSection({
               <button
                 onClick={() => {
                   setBranchingChoice(null);
-                  goToPage('horsetails');
+                  goBackToPage('horsetails');
                 }}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
@@ -236,7 +236,7 @@ export function HorsetailSection({
         <div className="max-w-2xl mx-auto">
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <button
-              onClick={() => goToPage('lycophytes/groups')}
+              onClick={() => goBackToPage('lycophytes/groups')}
               className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
             >
               <ChevronLeft size={20} />
