@@ -15,7 +15,7 @@ import { regions } from '../data/identifierOptions';
 
 export type FernSortOrder = 'common' | 'latin';
 
-type FernDatabaseProps = {
+export type FernDatabaseProps = {
   /** Search text, sort order and open entry are kept by the parent so they survive hiding the database. */
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
