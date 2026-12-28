@@ -1,0 +1,371 @@
+import { useState, useMemo, useEffect } from 'react';
+import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
+import { anatomySlides } from '../data/anatomySlides';
+import {
+  type QuizQuestion,
+  sectionQuestions,
+  getSectionPool,
+  shuffle,
+  pickRandom,
+  SECTION_TITLES,
+  buildLessonSteps,
+} from '../data/quizContent';
+
+const LESSON_STEPS = buildLessonSteps(anatomySlides.length);
+
+type LessonSectionProps = {
+  /** Called when the learner completes the lesson. */
+  onFinish: () => void;
+};
+
+/**
+ * Fern lesson: slides, practice quizzes and the final quiz.
+ * Progress is kept here, so the lesson starts from the beginning each time it is opened.
+ * Extracted from src/FernIdentifier.tsx.
+ */
+export function LessonSection({ onFinish }: LessonSectionProps) {
+  const [lessonStepIndex, setLessonStepIndex] = useState(0);
+  const [practiceSelected, setPracticeSelected] = useState<number | null>(null);
+  const [practiceChecked, setPracticeChecked] = useState(false);
+  const [practiceQuestionIndex, setPracticeQuestionIndex] = useState(0);
+  const [finalQuizScore, setFinalQuizScore] = useState(0);
+
+  const currentLessonStep = LESSON_STEPS[lessonStepIndex];
+  const isContentStep = currentLessonStep?.type === 'content';
+  const isPracticeStep = currentLessonStep?.type === 'practice';
+  const isFinalQuizStep = currentLessonStep?.type === 'finalQuiz';
+  const isQuizStep = isPracticeStep || isFinalQuizStep;
+  const isFirstStep = lessonStepIndex === 0;
+  const isLastStep = lessonStepIndex === LESSON_STEPS.length - 1;
+  const isLastContentSlide =
+    isContentStep &&
+    (currentLessonStep as { type: 'content'; slideIndex: number }).slideIndex === anatomySlides.length - 1;
+
+  const practiceQuestions = useMemo((): QuizQuestion[] => {
+    const step = LESSON_STEPS[lessonStepIndex];
+    if (step?.type === 'practice') {
+      return pickRandom(getSectionPool(step.sectionIndex), 5);
+    }
+    if (step?.type === 'finalQuiz') {
+      const all: QuizQuestion[] = [];
+      const perSection = [4, 4, 4, 4, 3, 3, 2, 1]; // 25 total (8 sections before "You're Ready")
+      for (let s = 0; s < sectionQuestions.length; s++) {
+        all.push(...pickRandom(getSectionPool(s), perSection[s]));
+      }
+      return shuffle(all);
+    }
+    return [];
+  }, [lessonStepIndex]);
+
+  useEffect(() => {
+    const step = LESSON_STEPS[lessonStepIndex];
+    if (step?.type === 'practice' || step?.type === 'finalQuiz') {
+      setPracticeQuestionIndex(0);
+    }
+  }, [lessonStepIndex]);
+
+  useEffect(() => {
+    if (isFinalQuizStep) setFinalQuizScore(0);
+  }, [lessonStepIndex]);
+
+  const currentQuestion = practiceQuestions[practiceQuestionIndex];
+  const isLastQuestionInBlock = practiceQuestionIndex >= practiceQuestions.length - 1;
+
+  const handleCheck = () => {
+    if (practiceSelected === null) return;
+    const correct = currentQuestion?.options[practiceSelected]?.correct;
+    if (isFinalQuizStep && correct) setFinalQuizScore((s) => s + 1);
+    setPracticeChecked(true);
+  };
+
+  const handlePracticeContinue = () => {
+    if (!isLastQuestionInBlock) {
+      setPracticeQuestionIndex((i) => i + 1);
+      setPracticeSelected(null);
+      setPracticeChecked(false);
+      return;
+    }
+    goToNextStep();
+  };
+
+  const goToNextStep = () => {
+    if (lessonStepIndex + 1 >= LESSON_STEPS.length) {
+      onFinish();
+      return;
+    }
+    setLessonStepIndex(lessonStepIndex + 1);
+    const nextStep = LESSON_STEPS[lessonStepIndex + 1];
+    if (nextStep?.type === 'practice' || nextStep?.type === 'finalQuiz') {
+      setPracticeSelected(null);
+      setPracticeChecked(false);
+    }
+  };
+
+  const goToPrevStep = () => {
+    if (isQuizStep && practiceQuestionIndex > 0) {
+      setPracticeQuestionIndex((i) => i - 1);
+      setPracticeSelected(null);
+      setPracticeChecked(false);
+      return;
+    }
+    if (lessonStepIndex > 0) {
+      setLessonStepIndex(lessonStepIndex - 1);
+      setPracticeSelected(null);
+      setPracticeChecked(false);
+    }
+  };
+
+  // —— Final Quiz Title Page ——
+  if (currentLessonStep?.type === 'finalQuizIntro') {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-2 mb-4">
+          <BookOpen className="text-green-600" size={28} />
+          <h2 className="text-2xl font-bold text-gray-800">Fern Morphology</h2>
+        </div>
+        <div className="mb-6">
+          <div className="flex justify-between text-sm text-gray-500 mb-1">
+            <span>Step {lessonStepIndex + 1} of {LESSON_STEPS.length}</span>
+          </div>
+          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-green-500 rounded-full transition-all duration-300"
+              style={{ width: `${((lessonStepIndex + 1) / LESSON_STEPS.length) * 100}%` }}
+            />
+          </div>
+        </div>
+        <div className="py-12 px-6 text-center">
+          <h3 className="text-3xl font-bold text-gray-800 mb-4">Final Quiz</h3>
+          <p className="text-gray-600 mb-8 max-w-md mx-auto">
+            25 questions from all sections. Test your fern anatomy knowledge.
+          </p>
+          <div className="flex justify-between items-center pt-4">
+            <button
+              onClick={goToPrevStep}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-gray-100 transition"
+            >
+              <ChevronLeft size={20} />
+              Back
+            </button>
+            <button
+              onClick={goToNextStep}
+              className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold"
+            >
+              Start Quiz
+              <ChevronRight size={20} />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // —— Final Quiz Results (Score) ——
+  if (currentLessonStep?.type === 'finalQuizResults') {
+    const total = 25;
+    const percentage = total > 0 ? Math.round((finalQuizScore / total) * 100) : 0;
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-2 mb-4">
+          <BookOpen className="text-green-600" size={28} />
+          <h2 className="text-2xl font-bold text-gray-800">Fern Morphology</h2>
+        </div>
+        <div className="mb-6">
+          <div className="flex justify-between text-sm text-gray-500 mb-1">
+            <span>Step {lessonStepIndex + 1} of {LESSON_STEPS.length}</span>
+          </div>
+          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-green-500 rounded-full transition-all duration-300"
+              style={{ width: `${((lessonStepIndex + 1) / LESSON_STEPS.length) * 100}%` }}
+            />
+          </div>
+        </div>
+        <div className="py-12 px-6 text-center">
+          <h3 className="text-3xl font-bold text-gray-800 mb-6">Quiz Complete</h3>
+          <div className="text-4xl font-bold text-green-600 mb-2">{finalQuizScore} out of {total} correct</div>
+          <div className="text-2xl font-semibold text-gray-700 mb-8">{percentage}%</div>
+          <button
+            onClick={goToNextStep}
+            className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold mx-auto"
+          >
+            Continue
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // —— Practice step or Final Quiz (Duolingo-style) ——
+  const displayQuestion = currentQuestion ?? practiceQuestions[0];
+  if (isQuizStep && displayQuestion && practiceQuestions.length > 0) {
+    const ex = displayQuestion;
+    const practiceSectionIndex = isPracticeStep ? (currentLessonStep as { type: 'practice'; sectionIndex: number }).sectionIndex : undefined;
+    const quizTitle = isFinalQuizStep ? 'Final Quiz' : (practiceSectionIndex != null && SECTION_TITLES[practiceSectionIndex] ? `${SECTION_TITLES[practiceSectionIndex]} — Practice` : 'Practice');
+    const questionProgress = `${practiceQuestionIndex + 1} of ${practiceQuestions.length}`;
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-2 mb-4">
+          <BookOpen className="text-green-600" size={28} />
+          <h2 className="text-2xl font-bold text-gray-800">Fern Morphology</h2>
+        </div>
+        {/* Progress bar */}
+        <div className="mb-6">
+          <div className="flex justify-between text-sm text-gray-500 mb-1">
+            <span>Step {lessonStepIndex + 1} of {LESSON_STEPS.length}</span>
+            <span className="text-green-600 font-medium">{quizTitle} — Question {questionProgress}</span>
+          </div>
+          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-green-500 rounded-full transition-all duration-300"
+              style={{ width: `${((lessonStepIndex + 1) / LESSON_STEPS.length) * 100}%` }}
+            />
+          </div>
+        </div>
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+          <p className="text-amber-900 font-medium">Tap the correct answer</p>
+        </div>
+        {ex.image && (
+          <div className="mb-4 flex justify-center">
+            <img src={ex.image} alt="" className="max-h-48 rounded-lg object-contain shadow-sm" />
+          </div>
+        )}
+        <p className="text-lg text-gray-800 font-medium mb-6">{ex.question}</p>
+        <div className="grid gap-3">
+          {ex.options.map((opt, idx) => {
+            const selected = practiceSelected === idx;
+            const showCorrect = practiceChecked && opt.correct;
+            const showWrong = practiceChecked && selected && !opt.correct;
+            const disabled = practiceChecked;
+            return (
+              <button
+                key={idx}
+                disabled={disabled}
+                onClick={() => !practiceChecked && setPracticeSelected(idx)}
+                className={`p-4 rounded-xl border-2 text-left font-medium transition ${
+                  disabled
+                    ? showCorrect
+                      ? 'border-green-500 bg-green-50 text-green-800'
+                      : showWrong
+                        ? 'border-red-400 bg-red-50 text-red-800'
+                        : 'border-gray-200 bg-gray-50 text-gray-600'
+                    : selected
+                      ? 'border-green-500 bg-green-50 text-gray-800'
+                      : 'border-gray-200 hover:border-green-300 hover:bg-green-50/50 text-gray-800'
+                }`}
+              >
+                {opt.text}
+                {showCorrect && ' ✓'}
+                {showWrong && ' ✗'}
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex justify-between items-center pt-4 border-t border-gray-200">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={goToPrevStep}
+              disabled={isFirstStep}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
+                isFirstStep ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'
+              }`}
+            >
+              <ChevronLeft size={20} />
+              Back
+            </button>
+            <button
+              onClick={goToNextStep}
+              className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition"
+            >
+              Skip quiz
+            </button>
+          </div>
+          {!practiceChecked ? (
+            <button
+              onClick={handleCheck}
+              disabled={practiceSelected === null}
+              className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Check
+            </button>
+          ) : (
+            <button
+              onClick={handlePracticeContinue}
+              className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold"
+            >
+              Continue
+              <ChevronRight size={20} />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // —— Content step (slide) ——
+  if (currentLessonStep?.type !== 'content') return null;
+  const slideIndex = (currentLessonStep as { type: 'content'; slideIndex: number }).slideIndex;
+  const slide = anatomySlides[slideIndex];
+  if (!slide) return null;
+  const SlideIcon = slide.icon;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-2 mb-4">
+        <BookOpen className="text-green-600" size={28} />
+        <h2 className="text-2xl font-bold text-gray-800">Fern Morphology</h2>
+      </div>
+      {/* Progress bar */}
+      <div className="mb-6">
+        <div className="flex justify-between text-sm text-gray-500 mb-1">
+          <span>Step {lessonStepIndex + 1} of {LESSON_STEPS.length}</span>
+          <span className="text-green-600 font-medium">Learn</span>
+        </div>
+        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-green-500 rounded-full transition-all duration-300"
+            style={{ width: `${((lessonStepIndex + 1) / LESSON_STEPS.length) * 100}%` }}
+          />
+        </div>
+      </div>
+      <div className="min-h-[280px]">
+        <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <SlideIcon size={22} className="text-green-600" />
+          {slide.title}
+        </h3>
+        <div className="text-gray-700">{slide.content}</div>
+      </div>
+      <div className="flex justify-between items-center pt-4 border-t border-gray-200">
+        <button
+          onClick={goToPrevStep}
+          disabled={isFirstStep}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
+            isFirstStep ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'
+          }`}
+        >
+          <ChevronLeft size={20} />
+          Back
+        </button>
+        {isLastStep && isLastContentSlide ? (
+          <button
+            onClick={onFinish}
+            className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold"
+          >
+            Start Identifying
+            <ChevronRight size={20} />
+          </button>
+        ) : (
+          <button
+            onClick={goToNextStep}
+            className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold"
+          >
+            Next
+            <ChevronRight size={20} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
