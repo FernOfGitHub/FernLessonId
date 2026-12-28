@@ -4,10 +4,12 @@ import { ImageLightboxProvider } from './components/ImageLightbox';
 import { ProjectDocs } from './components/ProjectDocs';
 import type { FernSortOrder } from './components/FernDatabase';
 import { FernSection } from './components/FernSection';
+import { useFernIdentifier } from './components/useFernIdentifier';
 import { HorsetailSection } from './components/HorsetailSection';
 import { ClubmossSection } from './components/ClubmossSection';
 import { SpikeMossSection } from './components/SpikeMossSection';
 import { QuillwortSection } from './components/QuillwortSection';
+import { goToPage, usePage } from './pages';
 
 import clubmossHorsetailImg from '../pictures/anatomy/clubmoss-horsetail.png';
 
@@ -26,24 +28,19 @@ const INTRO_LINES = [
 const LYCOPHYTE_INTRO_PARAGRAPH = `Ferns, lycophytes, and horsetails all reproduce by spores, but they look very different. Ferns have fronds with pinnae and sori; lycophytes have tiny leaves and spore cones (strobili); horsetails have hollow jointed stems and no true fronds. If you've found a plant that doesn't match fern structure, it may be a lycophyte or horsetail—and those use different keys and terms. This section outlines their morphology so you know which kind of key to use.`;
 
 const FernIdentifier = () => {
-  /** Single onboarding step before the Fern vs Lycophytes choice (avoids conflicting flags). */
-  const [preChoiceScreen, setPreChoiceScreen] = useState<'welcome' | 'docs' | 'quotes' | 'definition' | null>('welcome');
-  const [showChoicePage, setShowChoicePage] = useState(false);
-  const [showLycophyteIntro, setShowLycophyteIntro] = useState(false);
-  const [showLycophyteChoice, setShowLycophyteChoice] = useState(false);
-  const [showHorsetails, setShowHorsetails] = useState(false);
+  const page = usePage();
+
+  // Kept here, above the pages, so they survive moving between pages.
+  const identifier = useFernIdentifier();
   const [horsetailSearchQuery, setHorsetailSearchQuery] = useState('');
   const [horsetailExpandedScientific, setHorsetailExpandedScientific] = useState<string | null>(null);
-  const [showClubmosses, setShowClubmosses] = useState(false);
   const [clubmossSearchQuery, setClubmossSearchQuery] = useState('');
   const [clubmossExpandedScientific, setClubmossExpandedScientific] = useState<string | null>(null);
-  const [showSpikeMosses, setShowSpikeMosses] = useState(false);
-  const [showQuillworts, setShowQuillworts] = useState(false);
   const [databaseExpandedScientific, setDatabaseExpandedScientific] = useState<string | null>(null);
   const [databaseSearchQuery, setDatabaseSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<FernSortOrder>('common');
 
-  if (preChoiceScreen === 'welcome') {
+  if (page === '') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4 flex items-center justify-center">
@@ -62,7 +59,7 @@ const FernIdentifier = () => {
                       {line.startsWith('Version ') ? (
                         <button
                           type="button"
-                          onClick={() => setPreChoiceScreen('docs')}
+                          onClick={() => goToPage('about')}
                           className="text-green-700 hover:text-green-900 underline underline-offset-2"
                           title="Read me and change history"
                         >
@@ -77,7 +74,7 @@ const FernIdentifier = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setPreChoiceScreen('quotes')}
+                onClick={() => goToPage('quotes')}
                 className="px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold text-lg"
               >
                 Getting Started
@@ -89,11 +86,11 @@ const FernIdentifier = () => {
     );
   }
 
-  if (preChoiceScreen === 'docs') {
-    return <ProjectDocs onBack={() => setPreChoiceScreen('welcome')} />;
+  if (page === 'about') {
+    return <ProjectDocs onBack={() => goToPage('')} />;
   }
 
-  if (preChoiceScreen === 'quotes') {
+  if (page === 'quotes') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4 flex items-center justify-center">
@@ -130,7 +127,7 @@ const FernIdentifier = () => {
               <div className="flex justify-center mt-10 pt-6 border-t border-gray-200">
                 <button
                   type="button"
-                  onClick={() => setPreChoiceScreen('definition')}
+                  onClick={() => goToPage('definition')}
                   className="flex items-center gap-2 px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold text-lg"
                 >
                   Next
@@ -144,7 +141,7 @@ const FernIdentifier = () => {
     );
   }
 
-  if (preChoiceScreen === 'definition') {
+  if (page === 'definition') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4 flex items-center justify-center">
@@ -171,10 +168,7 @@ const FernIdentifier = () => {
               <div className="flex justify-center">
                 <button
                   type="button"
-                  onClick={() => {
-                    setPreChoiceScreen(null);
-                    setShowChoicePage(true);
-                  }}
+                  onClick={() => goToPage('start')}
                   className="flex items-center gap-2 px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold text-lg"
                 >
                   Next
@@ -188,7 +182,7 @@ const FernIdentifier = () => {
     );
   }
 
-  if (showChoicePage) {
+  if (page === 'start') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
@@ -205,9 +199,7 @@ const FernIdentifier = () => {
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setShowChoicePage(false);
-                }}
+                onClick={() => goToPage('ferns/lesson')}
                 className="p-6 text-left border-b border-gray-200 hover:bg-green-50 transition cursor-pointer flex-1 flex flex-col justify-center"
                 aria-label="Start the fern tutorial and identifier"
               >
@@ -221,10 +213,7 @@ const FernIdentifier = () => {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setShowChoicePage(false);
-                  setShowLycophyteIntro(true);
-                }}
+                onClick={() => goToPage('lycophytes')}
                 className="p-6 text-left hover:bg-green-50 transition cursor-pointer flex-1 flex flex-col justify-center"
                 aria-label="Start the lycophytes and horsetails tutorial"
               >
@@ -249,17 +238,14 @@ const FernIdentifier = () => {
     );
   }
 
-  if (showLycophyteIntro) {
+  if (page === 'lycophytes') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => {
-                  setShowChoicePage(true);
-                  setShowLycophyteIntro(false);
-                }}
+                onClick={() => goToPage('start')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -274,10 +260,7 @@ const FernIdentifier = () => {
               </div>
               <div className="flex justify-center mt-8 pt-6 border-t border-gray-200">
                 <button
-                    onClick={() => {
-                      setShowLycophyteIntro(false);
-                      setShowLycophyteChoice(true);
-                    }}
+                  onClick={() => goToPage('lycophytes/groups')}
                   className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
                 >
                   Next
@@ -291,17 +274,14 @@ const FernIdentifier = () => {
     );
   }
 
-  if (showLycophyteChoice) {
+  if (page === 'lycophytes/groups') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-6 overflow-y-auto">
               <button
-                onClick={() => {
-                  setShowLycophyteChoice(false);
-                  setShowLycophyteIntro(true);
-                }}
+                onClick={() => goToPage('lycophytes')}
                 className="flex items-center gap-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 mb-4 w-fit transition"
               >
                 <ChevronLeft size={20} />
@@ -313,40 +293,28 @@ const FernIdentifier = () => {
               <p className="text-gray-600 mb-4">Choose a group to view its morphology:</p>
               <div className="grid grid-cols-1 gap-3">
                 <button
-                  onClick={() => {
-                    setShowLycophyteChoice(false);
-                    setShowHorsetails(true);
-                  }}
+                  onClick={() => goToPage('horsetails')}
                   className="p-5 text-left rounded-xl border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition cursor-pointer"
                   aria-label="Horsetails"
                 >
                   <h2 className="text-xl font-bold text-gray-800">1. Horsetails</h2>
                 </button>
                 <button
-                  onClick={() => {
-                    setShowLycophyteChoice(false);
-                    setShowClubmosses(true);
-                  }}
+                  onClick={() => goToPage('clubmosses')}
                   className="p-5 text-left rounded-xl border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition cursor-pointer"
                   aria-label="Clubmosses"
                 >
                   <h2 className="text-xl font-bold text-gray-800">2. Clubmosses</h2>
                 </button>
                 <button
-                  onClick={() => {
-                    setShowLycophyteChoice(false);
-                    setShowSpikeMosses(true);
-                  }}
+                  onClick={() => goToPage('spike-mosses')}
                   className="p-5 text-left rounded-xl border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition cursor-pointer"
                   aria-label="Spike Mosses"
                 >
                   <h2 className="text-xl font-bold text-gray-800">3. Spike Mosses</h2>
                 </button>
                 <button
-                  onClick={() => {
-                    setShowLycophyteChoice(false);
-                    setShowQuillworts(true);
-                  }}
+                  onClick={() => goToPage('quillworts')}
                   className="p-5 text-left rounded-xl border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition cursor-pointer"
                   aria-label="Quillworts"
                 >
@@ -382,60 +350,42 @@ const FernIdentifier = () => {
     </ImageLightboxProvider>
   );
 
-  if (showHorsetails) {
+  if (page === 'horsetails' || page === 'horsetails/details' || page === 'horsetails/species') {
     return (
       <HorsetailSection
+        page={page}
         searchQuery={horsetailSearchQuery}
         onSearchQueryChange={setHorsetailSearchQuery}
         expandedScientific={horsetailExpandedScientific}
         onExpandedChange={setHorsetailExpandedScientific}
-        onExit={() => {
-          setShowHorsetails(false);
-          setShowLycophyteChoice(true);
-        }}
       />
     );
   }
 
-  if (showClubmosses) {
+  if (page === 'clubmosses' || page === 'clubmosses/details' || page === 'clubmosses/species') {
     return (
       <ClubmossSection
+        page={page}
         searchQuery={clubmossSearchQuery}
         onSearchQueryChange={setClubmossSearchQuery}
         expandedScientific={clubmossExpandedScientific}
         onExpandedChange={setClubmossExpandedScientific}
-        onExit={() => {
-          setShowClubmosses(false);
-          setShowLycophyteChoice(true);
-        }}
       />
     );
   }
 
-  if (showSpikeMosses) {
-    return (
-      <SpikeMossSection
-        onExit={() => {
-          setShowSpikeMosses(false);
-          setShowLycophyteChoice(true);
-        }}
-      />
-    );
+  if (page === 'spike-mosses' || page === 'spike-mosses/details') {
+    return <SpikeMossSection page={page} />;
   }
 
-  if (showQuillworts) {
-    return (
-      <QuillwortSection
-        onExit={() => {
-          setShowQuillworts(false);
-          setShowLycophyteChoice(true);
-        }}
-      />
-    );
+  if (page === 'quillworts' || page === 'quillworts/details') {
+    return <QuillwortSection page={page} />;
   }
 
   return (
     <FernSection
+      page={page}
+      identifier={identifier}
       databaseProps={{
         searchQuery: databaseSearchQuery,
         onSearchQueryChange: setDatabaseSearchQuery,
@@ -444,7 +394,6 @@ const FernIdentifier = () => {
         expandedScientific: databaseExpandedScientific,
         onExpandedChange: setDatabaseExpandedScientific,
       }}
-      onExit={() => setShowChoicePage(true)}
     />
   );
 };

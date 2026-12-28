@@ -2,6 +2,12 @@
 
 Newest first. Entries before version 0.6 were compiled from the project's commit history.
 
+## 28 December 2026
+
+- Each main page now has its own address, so you can bookmark or share a page such as the fern database.
+- The browser's Back and Forward buttons now move between pages.
+- Leaving the fern identifier and coming back keeps your answers. Refreshing the page still clears them.
+
 ## Version 0.8, 28 December 2026
 
 - Fixed all 165 type errors. The site looks and works the same.

@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ImageLightboxProvider, ClickableImg } from './ImageLightbox';
 import { InaturalistSpeciesLink } from './InaturalistSpeciesLink';
 import { getClubmossIdImages } from '../data/idImages';
 import { CLUBMOSS_DATABASE } from '../data/lycophyteDatabase';
+import { goToPage } from '../pages';
 import clubmossPlantImg from '../../pictures/anatomy/clubmoss-plant.jpg';
 import clubmossStroboliImg from '../../pictures/anatomy/clubmoss-stroboli.jpg';
 
@@ -12,25 +12,22 @@ import clubmossStroboliImg from '../../pictures/anatomy/clubmoss-stroboli.jpg';
  * Extracted from src/FernIdentifier.tsx.
  */
 type ClubmossSectionProps = {
+  page: 'clubmosses' | 'clubmosses/details' | 'clubmosses/species';
   /** Search text and open entry are kept by the parent so they survive leaving this section. */
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   expandedScientific: string | null;
   onExpandedChange: (scientificName: string | null) => void;
-  /** Back from the first page, to the list of plant groups. */
-  onExit: () => void;
 };
 
 export function ClubmossSection({
+  page,
   searchQuery,
   onSearchQueryChange,
   expandedScientific,
   onExpandedChange,
-  onExit,
 }: ClubmossSectionProps) {
-  const [page, setPage] = useState<'morphology' | 'details' | 'database'>('morphology');
-
-  if (page === 'database') {
+  if (page === 'clubmosses/species') {
     const searchLower = searchQuery.trim().toLowerCase();
     const filtered = searchLower
       ? CLUBMOSS_DATABASE.filter(c => {
@@ -44,7 +41,7 @@ export function ClubmossSection({
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => setPage('details')}
+                onClick={() => goToPage('clubmosses/details')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -112,14 +109,14 @@ export function ClubmossSection({
     );
   }
 
-  if (page === 'details') {
+  if (page === 'clubmosses/details') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => setPage('morphology')}
+                onClick={() => goToPage('clubmosses')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -137,7 +134,7 @@ export function ClubmossSection({
               </ul>
               <div className="flex justify-center mt-8 pt-6 border-t border-gray-200">
                 <button
-                  onClick={() => setPage('database')}
+                  onClick={() => goToPage('clubmosses/species')}
                   className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
                 >
                   Next
@@ -157,7 +154,7 @@ export function ClubmossSection({
         <div className="max-w-2xl mx-auto">
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <button
-              onClick={onExit}
+              onClick={() => goToPage('lycophytes/groups')}
               className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
             >
               <ChevronLeft size={20} />
@@ -179,7 +176,7 @@ export function ClubmossSection({
             </div>
             <div className="flex justify-center mt-8 pt-6 border-t border-gray-200">
               <button
-                onClick={() => setPage('details')}
+                onClick={() => goToPage('clubmosses/details')}
                 className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
               >
                 Next

@@ -1,5 +1,6 @@
-import { useState, useMemo, createContext, useContext, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, createContext, useContext, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { onPageChange } from '../pages';
 
 type LightboxImage = { src: string; alt: string };
 
@@ -24,6 +25,8 @@ export const ImageLightboxContext = createContext<LightboxContextValue | null>(n
 
 export function ImageLightboxProvider({ children }: { children: ReactNode }) {
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
+  // Browser Back can change the page while a picture is open; do not leave it covering the new page.
+  useEffect(() => onPageChange(() => setLightboxImage(null)), []);
   const value = useMemo<LightboxContextValue>(() => ({
     open: (src, alt) => setLightboxImage({ src, alt }),
     close: () => setLightboxImage(null),

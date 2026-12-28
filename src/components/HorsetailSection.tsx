@@ -4,6 +4,7 @@ import { ImageLightboxProvider, ClickableImg } from './ImageLightbox';
 import { InaturalistSpeciesLink } from './InaturalistSpeciesLink';
 import { getHorsetailIdImages } from '../data/idImages';
 import { HORSETAIL_DATABASE, type Horsetail } from '../data/lycophyteDatabase';
+import { goToPage } from '../pages';
 import horsetailBranchedImg from '../../pictures/anatomy/horsetail-branched.jpg';
 import horsetailUnbranchedImg from '../../pictures/anatomy/horsetail-unbranched.jpg';
 import horsetailSegmentsImg from '../../pictures/anatomy/horsetail-segments.jpg';
@@ -16,26 +17,24 @@ import equisetumTeethImg from '../../pictures/anatomy/equisetum-teeth.png';
  * Extracted from src/FernIdentifier.tsx.
  */
 type HorsetailSectionProps = {
+  page: 'horsetails' | 'horsetails/details' | 'horsetails/species';
   /** Search text and open entry are kept by the parent so they survive leaving this section. */
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   expandedScientific: string | null;
   onExpandedChange: (scientificName: string | null) => void;
-  /** Back from the first page, to the list of plant groups. */
-  onExit: () => void;
 };
 
 export function HorsetailSection({
+  page,
   searchQuery,
   onSearchQueryChange,
   expandedScientific,
   onExpandedChange,
-  onExit,
 }: HorsetailSectionProps) {
-  const [page, setPage] = useState<'morphology' | 'details' | 'database'>('morphology');
   const [branchingChoice, setBranchingChoice] = useState<Horsetail['branching'] | null>(null);
 
-  if (page === 'database') {
+  if (page === 'horsetails/species') {
     const searchLower = searchQuery.trim().toLowerCase();
     const filtered = searchLower
       ? HORSETAIL_DATABASE.filter(h => {
@@ -55,7 +54,7 @@ export function HorsetailSection({
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => setPage('details')}
+                onClick={() => goToPage('horsetails/details')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -140,7 +139,7 @@ export function HorsetailSection({
     );
   }
 
-  if (page === 'details') {
+  if (page === 'horsetails/details') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
@@ -149,7 +148,7 @@ export function HorsetailSection({
               <button
                 onClick={() => {
                   setBranchingChoice(null);
-                  setPage('morphology');
+                  goToPage('horsetails');
                 }}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
@@ -213,7 +212,7 @@ export function HorsetailSection({
               <div className="flex justify-center mt-8 pt-6 border-t border-gray-200">
                 <button
                   onClick={() => {
-                    setPage('database');
+                    goToPage('horsetails/species');
                     if (branchingChoice) {
                       onSearchQueryChange(branchingChoice);
                     }
@@ -237,7 +236,7 @@ export function HorsetailSection({
         <div className="max-w-2xl mx-auto">
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <button
-              onClick={onExit}
+              onClick={() => goToPage('lycophytes/groups')}
               className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
             >
               <ChevronLeft size={20} />
@@ -251,7 +250,7 @@ export function HorsetailSection({
               <button
                 onClick={() => {
                   setBranchingChoice(null);
-                  setPage('details');
+                  goToPage('horsetails/details');
                 }}
                 className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
               >
@@ -281,7 +280,7 @@ export function HorsetailSection({
               <button
                 onClick={() => {
                   setBranchingChoice(null);
-                  setPage('details');
+                  goToPage('horsetails/details');
                 }}
                 className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
               >
