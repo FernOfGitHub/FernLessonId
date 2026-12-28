@@ -1,11 +1,13 @@
 import { useState, useEffect, useMemo, createContext, useContext, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { smallCopy } from '../data/smallPhotos';
 import { onPageChange } from '../pages';
 
-type LightboxImage = { src: string; alt: string };
+/** preview is the picture already on the page, shown until src has loaded. */
+type LightboxImage = { src: string; alt: string; preview: string };
 
 type LightboxContextValue = {
-  open: (src: string, alt: string) => void;
+  open: (src: string, alt: string, preview: string) => void;
   close: () => void;
 };
 
@@ -27,8 +29,17 @@ export function ImageLightboxProvider({ children }: { children: ReactNode }) {
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
   // Browser Back can change the page while a picture is open; do not leave it covering the new page.
   useEffect(() => onPageChange(() => setLightboxImage(null)), []);
+  useEffect(() => {
+    if (!lightboxImage || lightboxImage.preview === lightboxImage.src) return;
+    const full = new Image();
+    full.onload = () => setLightboxImage({ ...lightboxImage, preview: lightboxImage.src });
+    full.src = lightboxImage.src;
+    return () => {
+      full.onload = null;
+    };
+  }, [lightboxImage]);
   const value = useMemo<LightboxContextValue>(() => ({
-    open: (src, alt) => setLightboxImage({ src, alt }),
+    open: (src, alt, preview) => setLightboxImage({ src, alt, preview }),
     close: () => setLightboxImage(null),
   }), []);
   return (
@@ -51,7 +62,7 @@ export function ImageLightboxProvider({ children }: { children: ReactNode }) {
             <X size={24} />
           </button>
           <img
-            src={lightboxImage.src}
+            src={lightboxImage.preview}
             alt={lightboxImage.alt}
             className="max-w-full max-h-[90vh] object-contain rounded-lg"
             onClick={(e) => e.stopPropagation()}
@@ -64,17 +75,18 @@ export function ImageLightboxProvider({ children }: { children: ReactNode }) {
 
 export function ClickableImg({ src, alt, className = '', fullSizeSrc }: ClickableImgProps) {
   const ctx = useContext(ImageLightboxContext);
-  const lightboxSrc = fullSizeSrc ?? src;
-  if (!ctx) return <img src={src} alt={alt} className={className} />;
+  const shownSrc = smallCopy(src);
+  const enlarge = () => ctx?.open(fullSizeSrc ?? src, alt, shownSrc);
+  if (!ctx) return <img src={shownSrc} alt={alt} className={className} />;
   return (
     <img
-      src={src}
+      src={shownSrc}
       alt={alt}
       className={`${className} cursor-pointer hover:opacity-90 transition`}
-      onClick={() => ctx.open(lightboxSrc, alt)}
+      onClick={enlarge}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && ctx.open(lightboxSrc, alt)}
+      onKeyDown={(e) => e.key === 'Enter' && enlarge()}
     />
   );
 }
