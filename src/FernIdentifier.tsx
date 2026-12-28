@@ -6,6 +6,8 @@ import { ProjectDocs } from './components/ProjectDocs';
 import { InaturalistSpeciesLink } from './components/InaturalistSpeciesLink';
 import { HorsetailSection } from './components/HorsetailSection';
 import { ClubmossSection } from './components/ClubmossSection';
+import { SpikeMossSection } from './components/SpikeMossSection';
+import { QuillwortSection } from './components/QuillwortSection';
 import { getFernIdImages } from './data/idImages';
 import { frondTypes, type FrondTypeId } from './data/frondTypes';
 import { anatomySlides } from './data/anatomySlides';
@@ -88,10 +90,8 @@ const FernIdentifier = () => {
   const [showClubmosses, setShowClubmosses] = useState(false);
   const [clubmossSearchQuery, setClubmossSearchQuery] = useState('');
   const [clubmossExpandedScientific, setClubmossExpandedScientific] = useState<string | null>(null);
-  const [showSpikeMossesMorphology, setShowSpikeMossesMorphology] = useState(false);
-  const [showSpikeMossDetails, setShowSpikeMossDetails] = useState(false);
-  const [showQuillwortsMorphology, setShowQuillwortsMorphology] = useState(false);
-  const [showQuillwortDetails, setShowQuillwortDetails] = useState(false);
+  const [showSpikeMosses, setShowSpikeMosses] = useState(false);
+  const [showQuillworts, setShowQuillworts] = useState(false);
   const [showLesson, setShowLesson] = useState(true);
   const [lessonStepIndex, setLessonStepIndex] = useState(0);
   const [practiceSelected, setPracticeSelected] = useState<number | null>(null);
@@ -1666,7 +1666,7 @@ const FernIdentifier = () => {
                 <button
                   onClick={() => {
                     setShowLycophyteChoice(false);
-                    setShowSpikeMossesMorphology(true);
+                    setShowSpikeMosses(true);
                   }}
                   className="p-5 text-left rounded-xl border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition cursor-pointer"
                   aria-label="Spike Mosses"
@@ -1676,7 +1676,7 @@ const FernIdentifier = () => {
                 <button
                   onClick={() => {
                     setShowLycophyteChoice(false);
-                    setShowQuillwortsMorphology(true);
+                    setShowQuillworts(true);
                   }}
                   className="p-5 text-left rounded-xl border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition cursor-pointer"
                   aria-label="Quillworts"
@@ -1743,137 +1743,25 @@ const FernIdentifier = () => {
     );
   }
 
-  if (showSpikeMossDetails) {
+  if (showSpikeMosses) {
     return (
-      <ImageLightboxProvider>
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl p-8">
-              <button
-                onClick={() => setShowSpikeMossDetails(false)}
-                className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
-              >
-                <ChevronLeft size={20} />
-                Back
-              </button>
-              <h1 className="text-2xl font-bold text-gray-800 mb-4">Spike Moss Morphology, Details</h1>
-              <p className="text-gray-600 mb-4">Characters of a spike moss (Selaginellaceae):</p>
-              <ul className="list-disc list-inside text-gray-700 space-y-2 mb-6">
-                <li><strong>Microphylls</strong> — Tiny, scale-like leaves with a single vein; arranged in four ranks or flattened (frond-like); often dimorphic (lateral vs median leaves).</li>
-                <li><strong>Ligule</strong> — Small tongue-like flap near the base of each leaf on the upper side; present in all <em>Selaginella</em> and useful for identification.</li>
-                <li><strong>Stems</strong> — Branching (often dichotomous); creeping, ascending, or erect; may bear rhizophores (root-like structures that grow down from the stem).</li>
-                <li><strong>Rhizophores</strong> — Leafless, root-like branches that produce roots; position (along stem) can help tell species apart.</li>
-                <li><strong>Strobili (spore cones)</strong> — Terminal, often four-sided or flattened; heterosporous (produce both megaspores and microspores), unlike most clubmosses.</li>
-                <li><strong>Size and habit</strong> — Small, low; mat-forming or trailing; some species can curl when dry and revive when wet (resurrection plants).</li>
-                <li><strong>Habitat</strong> — Moist, shady, or rocky; forest floor, cliffs, stream banks; a few in seasonally dry or xeric sites.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </ImageLightboxProvider>
+      <SpikeMossSection
+        onExit={() => {
+          setShowSpikeMosses(false);
+          setShowLycophyteChoice(true);
+        }}
+      />
     );
   }
 
-  if (showSpikeMossesMorphology) {
+  if (showQuillworts) {
     return (
-      <ImageLightboxProvider>
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl p-8">
-              <button
-                onClick={() => {
-                  setShowSpikeMossesMorphology(false);
-                  setShowLycophyteChoice(true);
-                }}
-                className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
-              >
-                <ChevronLeft size={20} />
-                Back
-              </button>
-              <h1 className="text-2xl font-bold text-gray-800 mb-4">Spike Moss Morphology</h1>
-              <p className="text-gray-700 text-lg leading-relaxed mb-6">
-                Spike mosses (Selaginellaceae) are small, often mat-forming lycophytes with branching stems and tiny scale-like leaves. They bear strobili and many have a ligule. They occur in moist, shady, or rocky habitats.
-              </p>
-              <div className="flex justify-center">
-                <button
-                  onClick={() => setShowSpikeMossDetails(true)}
-                  className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
-                >
-                  Details
-                  <ChevronRight size={20} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ImageLightboxProvider>
-    );
-  }
-
-  if (showQuillwortDetails) {
-    return (
-      <ImageLightboxProvider>
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl p-8">
-              <button
-                onClick={() => setShowQuillwortDetails(false)}
-                className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
-              >
-                <ChevronLeft size={20} />
-                Back
-              </button>
-              <h1 className="text-2xl font-bold text-gray-800 mb-4">Quillwort Morphology, Details</h1>
-              <p className="text-gray-600 mb-4">Characters of a quillwort (<em>Isoetes</em>):</p>
-              <ul className="list-disc list-inside text-gray-700 space-y-2 mb-6">
-                <li><strong>Leaves</strong> — Quill-like, narrow, in a basal rosette; microphylls with a single vein; often hollow or with internal air channels; base expanded and wrapping the stem (where sporangium sits).</li>
-                <li><strong>Stem (corm)</strong> — Short, tuberous, corm-like; mostly below ground; bears the leaves above and roots below.</li>
-                <li><strong>Sporangia</strong> — Sunken in the expanded, spoon-shaped base of each leaf; heterosporous (megaspores and microspores in different sporangia).</li>
-                <li><strong>Ligule</strong> — Small flap on the upper side of the leaf base, near the sporangium; present in all <em>Isoetes</em>.</li>
-                <li><strong>Roots</strong> — Emerge from the lower part of the corm; often simple and unbranched.</li>
-                <li><strong>Size and habit</strong> — Small; leaves usually a few inches to about a foot; rosette often submerged or at the water edge.</li>
-                <li><strong>Habitat</strong> — Aquatic or semi-aquatic; shallow water, wet mud, seasonally flooded pools, lake margins; a few in wet terrestrial sites.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </ImageLightboxProvider>
-    );
-  }
-
-  if (showQuillwortsMorphology) {
-    return (
-      <ImageLightboxProvider>
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-xl p-8">
-              <button
-                onClick={() => {
-                  setShowQuillwortsMorphology(false);
-                  setShowLycophyteChoice(true);
-                }}
-                className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
-              >
-                <ChevronLeft size={20} />
-                Back
-              </button>
-              <h1 className="text-2xl font-bold text-gray-800 mb-4">Quillwort Morphology</h1>
-              <p className="text-gray-700 text-lg leading-relaxed mb-6">
-                Quillworts (<em>Isoetes</em>) are aquatic or semi-aquatic lycophytes with a short, corm-like stem and quill-like leaves in a basal rosette. Spores are produced in sunken sporangia at the leaf bases. They grow in shallow water or wet soils.
-              </p>
-              <div className="flex justify-center">
-                <button
-                  onClick={() => setShowQuillwortDetails(true)}
-                  className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
-                >
-                  Details
-                  <ChevronRight size={20} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ImageLightboxProvider>
+      <QuillwortSection
+        onExit={() => {
+          setShowQuillworts(false);
+          setShowLycophyteChoice(true);
+        }}
+      />
     );
   }
 
