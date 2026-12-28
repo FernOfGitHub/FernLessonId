@@ -6,6 +6,7 @@ Newest first. Entries before version 0.6 were compiled from the project's commit
 
 - Each main page now has its own address, so you can bookmark or share a page such as the fern database.
 - Each lesson topic, practice quiz and fern in the database has its own address too, so you can link straight to one.
+- The fern lesson remembers where you left off. When you open it again, the first slide offers to continue from there. This is saved only in your own browser.
 - The browser's Back and Forward buttons now move between pages.
 - In the fern identifier, Back takes you to the previous question with its answer cleared, ready to answer again.
 - Your identifier answers are kept if you leave and come back, or refresh the page.
