@@ -2,7 +2,7 @@
 
 Newest first. Entries before version 0.6 were compiled from the project's commit history.
 
-## 28 December 2026
+## Version 0.8, 28 December 2026
 
 - Fixed all 165 type errors. The site looks and works the same.
 - The build now checks types first, so a push with a type error is not published.
