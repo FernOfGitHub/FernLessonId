@@ -51,16 +51,17 @@ export function FernSection({ page, identifier, databaseProps }: FernSectionProp
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
       <div className="max-w-2xl mx-auto">
         <div className="bg-white rounded-2xl shadow-xl p-8">
-          <div className="flex items-center justify-between mb-8">
+          {/* On narrow screens the buttons go below the title; side by side they are wider than a phone. */}
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-0 mb-8">
             <div className="flex items-center gap-3">
               <Leaf className="text-green-600" size={36} />
               <h1 className="text-3xl font-bold text-gray-800">Fern Identifier</h1>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2 -ml-2 sm:flex-nowrap sm:ml-0">
               {!showLesson && (
                 <button
                   onClick={() => goToPage('ferns/lesson')}
-                  className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
+                  className="flex items-center gap-2 px-2 sm:px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
                 >
                   <BookOpen size={18} />
                   Review Lesson
@@ -69,7 +70,7 @@ export function FernSection({ page, identifier, databaseProps }: FernSectionProp
               {!showLesson && (
                 <button
                   onClick={() => (showDatabase ? identifier.open() : goToPage(DATABASE))}
-                  className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
+                  className="flex items-center gap-2 px-2 sm:px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
                 >
                   <Database size={18} />
                   {showDatabase ? 'Hide' : 'View'} Database
@@ -85,7 +86,7 @@ export function FernSection({ page, identifier, databaseProps }: FernSectionProp
                     goToPage('start');
                   }
                 }}
-                className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
+                className="flex items-center gap-2 px-2 sm:px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
               >
                 <Home size={18} />
                 {showLesson ? 'Skip to Identifier' : step > 0 ? 'Reset' : 'Sections'}
