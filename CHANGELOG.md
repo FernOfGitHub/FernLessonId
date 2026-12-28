@@ -4,6 +4,7 @@ Newest first. Entries before version 0.6 were compiled from the project's commit
 
 ## 28 December 2026
 
+- Pages with photos now download much faster. The full-size photo is downloaded only when you enlarge it.
 - If the site is updated while you have it open, it now reloads itself when a picture is missing. You stay on the same page.
 - The drawings now download much faster, which helps most on a phone with a weak signal. They look the same.
 - Each main page now has its own address, so you can bookmark or share a page such as the fern database.

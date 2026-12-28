@@ -10,6 +10,7 @@ import {
   SECTION_TITLES,
   buildLessonSteps,
 } from '../data/quizContent';
+import { smallCopy } from '../data/smallPhotos';
 import { clearLessonProgress, loadLessonProgress, saveLessonProgress } from '../data/lessonProgress';
 import { goBackToPage, goToPage, type LessonPage } from '../pages';
 
@@ -271,7 +272,7 @@ export function LessonSection({ page, onFinish }: LessonSectionProps) {
         </div>
         {ex.image && (
           <div className="mb-4 flex justify-center">
-            <img src={ex.image} alt="" className="max-h-48 rounded-lg object-contain shadow-sm" />
+            <img src={smallCopy(ex.image)} alt="" className="max-h-48 rounded-lg object-contain shadow-sm" />
           </div>
         )}
         <p className="text-lg text-gray-800 font-medium mb-6">{ex.question}</p>
