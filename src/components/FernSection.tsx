@@ -1,30 +1,29 @@
-import { useState } from 'react';
 import { BookOpen, ChevronLeft, Database, Home, Leaf } from 'lucide-react';
 import { FernDatabase, type FernDatabaseProps } from './FernDatabase';
 import { IdentifierSteps } from './IdentifierSteps';
 import { ImageLightboxProvider } from './ImageLightbox';
 import { LessonSection } from './LessonSection';
-import { useFernIdentifier } from './useFernIdentifier';
+import type { FernIdentifierState } from './useFernIdentifier';
 import { frondTypes } from '../data/frondTypes';
 import { regions, identifierSoriBuckets } from '../data/identifierOptions';
 import { FROND_OUTLINE_DEFINITIONS } from '../fernFrondOutline';
+import { goToPage } from '../pages';
 
 type FernSectionProps = {
+  page: 'ferns/lesson' | 'ferns/identify' | 'ferns/database';
+  /** Identifier step and answers; kept by the parent so they survive leaving this section. */
+  identifier: FernIdentifierState;
   /** Database search, sort order and open entry; kept by the parent so they survive leaving this section. */
   databaseProps: FernDatabaseProps;
-  /** Back to the page for choosing a tutorial. */
-  onExit: () => void;
 };
 
 /**
  * Fern tutorial: the lesson, then the identifier, with the fern database available alongside it.
- * Answers are kept here, so reviewing the lesson does not lose them.
  * Extracted from src/FernIdentifier.tsx.
  */
-export function FernSection({ databaseProps, onExit }: FernSectionProps) {
-  const [showLesson, setShowLesson] = useState(true);
-  const [showDatabase, setShowDatabase] = useState(false);
-  const identifier = useFernIdentifier();
+export function FernSection({ page, identifier, databaseProps }: FernSectionProps) {
+  const showLesson = page === 'ferns/lesson';
+  const showDatabase = page === 'ferns/database';
   const { step, selections, handleBack, handleReset } = identifier;
 
   return (
@@ -40,9 +39,7 @@ export function FernSection({ databaseProps, onExit }: FernSectionProps) {
             <div className="flex gap-2">
               {!showLesson && (
                 <button
-                  onClick={() => {
-                    setShowLesson(true);
-                  }}
+                  onClick={() => goToPage('ferns/lesson')}
                   className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
                 >
                   <BookOpen size={18} />
@@ -51,7 +48,7 @@ export function FernSection({ databaseProps, onExit }: FernSectionProps) {
               )}
               {!showLesson && (
                 <button
-                  onClick={() => setShowDatabase(!showDatabase)}
+                  onClick={() => goToPage(showDatabase ? 'ferns/identify' : 'ferns/database')}
                   className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
                 >
                   <Database size={18} />
@@ -61,12 +58,12 @@ export function FernSection({ databaseProps, onExit }: FernSectionProps) {
               <button
                 onClick={() => {
                   if (showLesson) {
-                    setShowLesson(false);
+                    goToPage('ferns/identify');
                   } else if (step > 0) {
                     handleReset();
-                    setShowDatabase(false);
+                    goToPage('ferns/identify');
                   } else {
-                    onExit();
+                    goToPage('start');
                   }
                 }}
                 className="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition"
@@ -153,7 +150,7 @@ export function FernSection({ databaseProps, onExit }: FernSectionProps) {
 
           <div className="mb-8">
             {showLesson ? (
-              <LessonSection onFinish={() => setShowLesson(false)} />
+              <LessonSection onFinish={() => goToPage('ferns/identify')} />
             ) : showDatabase ? (
               <FernDatabase {...databaseProps} />
             ) : (

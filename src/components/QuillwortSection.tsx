@@ -1,27 +1,24 @@
-import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ImageLightboxProvider } from './ImageLightbox';
+import { goToPage } from '../pages';
 
 type QuillwortSectionProps = {
-  /** Back from the first page, to the list of plant groups. */
-  onExit: () => void;
+  page: 'quillworts' | 'quillworts/details';
 };
 
 /**
  * Quillwort pages: morphology, then details.
  * Extracted from src/FernIdentifier.tsx.
  */
-export function QuillwortSection({ onExit }: QuillwortSectionProps) {
-  const [page, setPage] = useState<'morphology' | 'details'>('morphology');
-
-  if (page === 'details') {
+export function QuillwortSection({ page }: QuillwortSectionProps) {
+  if (page === 'quillworts/details') {
     return (
       <ImageLightboxProvider>
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <button
-                onClick={() => setPage('morphology')}
+                onClick={() => goToPage('quillworts')}
                 className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
               >
                 <ChevronLeft size={20} />
@@ -51,7 +48,7 @@ export function QuillwortSection({ onExit }: QuillwortSectionProps) {
         <div className="max-w-2xl mx-auto">
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <button
-              onClick={onExit}
+              onClick={() => goToPage('lycophytes/groups')}
               className="flex items-center gap-2 mb-6 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg px-3 py-2 -ml-2 transition w-fit"
             >
               <ChevronLeft size={20} />
@@ -63,7 +60,7 @@ export function QuillwortSection({ onExit }: QuillwortSectionProps) {
             </p>
             <div className="flex justify-center">
               <button
-                onClick={() => setPage('details')}
+                onClick={() => goToPage('quillworts/details')}
                 className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
               >
                 Details
