@@ -10,21 +10,39 @@ import {
   SECTION_TITLES,
   buildLessonSteps,
 } from '../data/quizContent';
+import { goBackToPage, goToPage, type LessonPage } from '../pages';
 
 const LESSON_STEPS = buildLessonSteps(anatomySlides.length);
+const FINAL_QUIZ_START = LESSON_STEPS.findIndex((step) => step.type === 'finalQuizIntro');
+
+/** The address of a lesson step. The final quiz has one address for its title, questions and score. */
+function pageForStep(stepIndex: number): LessonPage {
+  const step = LESSON_STEPS[stepIndex];
+  if (stepIndex === 0) return 'ferns/lesson';
+  if (step.type === 'content') return `ferns/lesson/${anatomySlides[step.slideIndex].topic}`;
+  if (step.type === 'practice') return `ferns/lesson/${anatomySlides[step.sectionIndex].topic}/practice`;
+  return 'ferns/lesson/final-quiz';
+}
+
+/** The first lesson step at an address. */
+const stepForPage = (page: LessonPage) =>
+  Math.max(0, LESSON_STEPS.findIndex((_, stepIndex) => pageForStep(stepIndex) === page));
 
 type LessonSectionProps = {
+  page: LessonPage;
   /** Called when the learner completes the lesson. */
   onFinish: () => void;
 };
 
 /**
  * Fern lesson: slides, practice quizzes and the final quiz.
- * Progress is kept here, so the lesson starts from the beginning each time it is opened.
+ * The address decides which slide or quiz is shown; quiz answers are kept here.
  * Extracted from src/FernIdentifier.tsx.
  */
-export function LessonSection({ onFinish }: LessonSectionProps) {
-  const [lessonStepIndex, setLessonStepIndex] = useState(0);
+export function LessonSection({ page, onFinish }: LessonSectionProps) {
+  /** Part of the final quiz being shown: 0 = title, 1 = questions, 2 = score. */
+  const [finalQuizPart, setFinalQuizPart] = useState(0);
+  const lessonStepIndex = stepForPage(page) + (page === 'ferns/lesson/final-quiz' ? finalQuizPart : 0);
   const [practiceSelected, setPracticeSelected] = useState<number | null>(null);
   const [practiceChecked, setPracticeChecked] = useState(false);
   const [practiceQuestionIndex, setPracticeQuestionIndex] = useState(0);
@@ -59,11 +77,11 @@ export function LessonSection({ onFinish }: LessonSectionProps) {
     return [];
   }, [lessonStepIndex]);
 
+  // Start each quiz afresh, however it was reached, including by the browser's Back button.
   useEffect(() => {
-    const step = LESSON_STEPS[lessonStepIndex];
-    if (step?.type === 'practice' || step?.type === 'finalQuiz') {
-      setPracticeQuestionIndex(0);
-    }
+    setPracticeQuestionIndex(0);
+    setPracticeSelected(null);
+    setPracticeChecked(false);
   }, [lessonStepIndex]);
 
   useEffect(() => {
@@ -95,12 +113,9 @@ export function LessonSection({ onFinish }: LessonSectionProps) {
       onFinish();
       return;
     }
-    setLessonStepIndex(lessonStepIndex + 1);
-    const nextStep = LESSON_STEPS[lessonStepIndex + 1];
-    if (nextStep?.type === 'practice' || nextStep?.type === 'finalQuiz') {
-      setPracticeSelected(null);
-      setPracticeChecked(false);
-    }
+    const nextPage = pageForStep(lessonStepIndex + 1);
+    if (nextPage === 'ferns/lesson/final-quiz') setFinalQuizPart(lessonStepIndex + 1 - FINAL_QUIZ_START);
+    goToPage(nextPage);
   };
 
   const goToPrevStep = () => {
@@ -111,9 +126,9 @@ export function LessonSection({ onFinish }: LessonSectionProps) {
       return;
     }
     if (lessonStepIndex > 0) {
-      setLessonStepIndex(lessonStepIndex - 1);
-      setPracticeSelected(null);
-      setPracticeChecked(false);
+      const previousPage = pageForStep(lessonStepIndex - 1);
+      if (previousPage === page) setFinalQuizPart(finalQuizPart - 1);
+      else goBackToPage(previousPage);
     }
   };
 

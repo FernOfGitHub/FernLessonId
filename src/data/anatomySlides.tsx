@@ -2,7 +2,9 @@
  * Anatomy lesson slide content (with embedded diagrams and photo galleries).
  * Extracted from src/FernIdentifier.tsx.
  */
-import { Leaf } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Leaf, type LucideIcon } from 'lucide-react';
+import type { LessonTopic } from './lessonTopics';
 import { ClickableImg } from '../components/ImageLightbox';
 import { getLatinName } from '../latinNames';
 import bipinnate1x1BwImg from '../../pictures/Cut/bipinnate_1x1_bw.png';
@@ -46,8 +48,17 @@ import tripinnate1x1BwImg from '../../pictures/Cut/tripinnate_1x1_bw.png';
 import tripinnateBwImg from '../../pictures/Cut/tripinnate_bw.png';
 import vaseShapedImg from '../../pictures/anatomy/vase-shaped.jpg';
 
-export const anatomySlides = [
+export type AnatomySlide = {
+  /** Name used in the slide's address. */
+  topic: LessonTopic;
+  title: string;
+  icon: LucideIcon;
+  content: ReactNode;
+};
+
+export const anatomySlides: AnatomySlide[] = [
   {
+    topic: 'frond-and-stipe',
     title: 'Frond & Stipe',
     icon: Leaf,
     content: (
@@ -65,6 +76,7 @@ export const anatomySlides = [
     ),
   },
   {
+    topic: 'pinnae',
     title: 'Pinnae & Pinnules',
     icon: Leaf,
     content: (
@@ -88,6 +100,7 @@ export const anatomySlides = [
     ),
   },
   {
+    topic: 'frond-division',
     title: 'Frond Division',
     icon: Leaf,
     content: (
@@ -157,6 +170,7 @@ export const anatomySlides = [
     ),
   },
   {
+    topic: 'frond-division-advanced',
     title: 'Frond Division (Advanced)',
     icon: Leaf,
     content: (
@@ -210,6 +224,7 @@ export const anatomySlides = [
     ),
   },
   {
+    topic: 'sori',
     title: 'Sori: The Spore Dots',
     icon: Leaf,
     content: (
@@ -247,6 +262,7 @@ export const anatomySlides = [
     ),
   },
   {
+    topic: 'growth-patterns',
     title: 'Growth Patterns',
     icon: Leaf,
     content: (
@@ -350,6 +366,7 @@ export const anatomySlides = [
     ),
   },
   {
+    topic: 'rhizome-and-roots',
     title: 'Rhizome & Roots',
     icon: Leaf,
     content: (
@@ -370,6 +387,7 @@ export const anatomySlides = [
     ),
   },
   {
+    topic: 'reproduction',
     title: 'Fern Reproduction (Academic)',
     icon: Leaf,
     content: (
@@ -391,6 +409,7 @@ export const anatomySlides = [
     ),
   },
   {
+    topic: 'ready',
     title: "You're Ready!",
     icon: Leaf,
     content: (
