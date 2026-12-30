@@ -4,12 +4,14 @@ import { anatomySlides } from '../data/anatomySlides';
 import {
   type QuizQuestion,
   sectionQuestions,
+  getPracticeQuestions,
   getSectionPool,
   shuffle,
   pickRandom,
   SECTION_TITLES,
   buildLessonSteps,
 } from '../data/quizContent';
+import { ClickableImg } from './ImageLightbox';
 import { smallCopy } from '../data/smallPhotos';
 import { clearLessonProgress, loadLessonProgress, saveLessonProgress } from '../data/lessonProgress';
 import { goBackToPage, goToPage, type LessonPage } from '../pages';
@@ -90,7 +92,7 @@ export function LessonSection({ page, onFinish }: LessonSectionProps) {
   const practiceQuestions = useMemo((): QuizQuestion[] => {
     const step = LESSON_STEPS[lessonStepIndex];
     if (step?.type === 'practice') {
-      return pickRandom(getSectionPool(step.sectionIndex), 5);
+      return getPracticeQuestions(step.sectionIndex);
     }
     if (step?.type === 'finalQuiz') {
       const all: QuizQuestion[] = [];
@@ -272,7 +274,11 @@ export function LessonSection({ page, onFinish }: LessonSectionProps) {
         </div>
         {ex.image && (
           <div className="mb-4 flex justify-center">
-            <img src={smallCopy(ex.image)} alt="" className="max-h-48 rounded-lg object-contain shadow-sm" />
+            {ex.imageAlt ? (
+              <ClickableImg src={ex.image} alt={ex.imageAlt} className="w-full max-w-lg rounded-lg shadow-sm" />
+            ) : (
+              <img src={smallCopy(ex.image)} alt="" className="max-h-48 rounded-lg object-contain shadow-sm" />
+            )}
           </div>
         )}
         <p className="text-lg text-gray-800 font-medium mb-6">{ex.question}</p>

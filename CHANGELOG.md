@@ -2,6 +2,10 @@
 
 Newest first. Entries before version 0.6 were compiled from the project's commit history.
 
+## Version 0.9, 30 December 2026
+
+- The first practice quiz, Frond & Stipe, now has a drawing with the parts lettered A to D. Four questions ask what each letter is, and three more are in words. The quiz no longer asks the same fact twice.
+
 ## 28 December 2026
 
 - The fern identifier and database now fit the width of a phone screen, so enlarged photos are no longer cut off.

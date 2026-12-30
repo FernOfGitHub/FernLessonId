@@ -7,9 +7,16 @@
  * dependency, since anatomySlides itself lives in FernIdentifier.tsx.
  */
 import pinnateImg from '../../pictures/Cut/pinnate.jpg';
+import frondLabeledImg from '../../pictures/anatomy/frond-labeled.png';
 import circularImg from '../../pictures/Sori/Circular.jpg';
 
-export type QuizQuestion = { question: string; options: { text: string; correct: boolean }[]; image?: string };
+export type QuizQuestion = {
+  question: string;
+  options: { text: string; correct: boolean }[];
+  image?: string;
+  /** For a picture with lettered parts, which is shown large. Describes where each letter is without naming the part. */
+  imageAlt?: string;
+};
 export type TrueFalseQuestion = { question: string; correct: boolean };
 export const sectionTrueFalse: TrueFalseQuestion[][] = [
   // Section 0: Frond & Stipe
@@ -162,6 +169,40 @@ export const sectionQuestions: QuizQuestion[][] = [
     { question: 'Rhizoids on the gametophyte provide ___.', options: [{ text: 'Spore production', correct: false }, { text: 'Anchorage', correct: true }, { text: 'Fertilization', correct: false }, { text: 'Pinna formation', correct: false }] },
   ],
 ];
+
+/** A "What is A?" question about a picture with lettered parts. parts maps each letter to its answer. */
+function letterQuestions(image: string, imageAlt: string, parts: Record<string, string>): QuizQuestion[] {
+  return Object.entries(parts).map(([letter, answer]) => ({
+    question: `What is ${letter}?`,
+    image,
+    imageAlt,
+    options: Object.values(parts).map((text) => ({ text, correct: text === answer })),
+  }));
+}
+
+/**
+ * Practice quizzes that are about half pictures, by section. Every question is asked, and no fact is asked twice.
+ * Sections not listed here pick 5 questions at random from their pool.
+ */
+const picturePractice: Record<number, QuizQuestion[]> = {
+  // Section 0: Frond & Stipe
+  0: [
+    ...letterQuestions(
+      frondLabeledImg,
+      'Drawing of a fern with four lettered parts. A points to the bare stalk. B is a bracket along the leafy part only. C is a bracket from the ground to the tip. D points to the thick part under the ground.',
+      { A: 'Stipe', B: 'Blade', C: 'Frond', D: 'Rhizome' },
+    ),
+    { question: 'Ferns have true leaves like flowering plants.', options: [{ text: 'True', correct: false }, { text: 'False', correct: true }] },
+    { question: 'The stipe connects the frond blade to the ___.', options: [{ text: 'Roots', correct: false }, { text: 'Pinnae', correct: false }, { text: 'Rhizome', correct: true }, { text: 'Sori', correct: false }] },
+    { question: 'Botanists often examine the stipe for scales, color, or ___.', options: [{ text: 'Shape', correct: false }, { text: 'Texture', correct: true }, { text: 'Size', correct: false }, { text: 'Fertility', correct: false }] },
+  ],
+};
+
+export function getPracticeQuestions(sectionIndex: number): QuizQuestion[] {
+  const questions = picturePractice[sectionIndex];
+  if (!questions) return pickRandom(getSectionPool(sectionIndex), 5);
+  return shuffle(questions.map((q) => ({ ...q, options: shuffle(q.options) })));
+}
 
 export function getSectionPool(sectionIndex: number): QuizQuestion[] {
   const mc = sectionQuestions[sectionIndex].map((q) => ({ ...q, options: shuffle([...q.options]) }));
