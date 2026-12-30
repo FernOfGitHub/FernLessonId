@@ -4,7 +4,10 @@ Newest first. Entries before version 0.6 were compiled from the project's commit
 
 ## Version 0.9, 30 December 2026
 
-- The first practice quiz, Frond & Stipe, now has a drawing with the parts lettered A to D. Four questions ask what each letter is, and three more are in words. The quiz no longer asks the same fact twice.
+- About half the questions in every quiz now use a picture with lettered parts, and ask what a letter is.
+- A quiz no longer asks the same fact twice, such as a multiple choice followed by a true or false on the same topic.
+- Each practice quiz now has 7 questions: 4 with pictures and 3 in words. The final quiz still has 25, and 13 of them use pictures.
+- Tap a quiz picture to enlarge it.
 
 ## 28 December 2026
 
