@@ -3,14 +3,12 @@ import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
 import { anatomySlides } from '../data/anatomySlides';
 import {
   type QuizQuestion,
-  sectionQuestions,
-  getSectionPool,
-  shuffle,
-  pickRandom,
+  getFinalQuizQuestions,
+  getPracticeQuestions,
   SECTION_TITLES,
   buildLessonSteps,
 } from '../data/quizContent';
-import { smallCopy } from '../data/smallPhotos';
+import { ClickableImg } from './ImageLightbox';
 import { clearLessonProgress, loadLessonProgress, saveLessonProgress } from '../data/lessonProgress';
 import { goBackToPage, goToPage, type LessonPage } from '../pages';
 
@@ -90,15 +88,10 @@ export function LessonSection({ page, onFinish }: LessonSectionProps) {
   const practiceQuestions = useMemo((): QuizQuestion[] => {
     const step = LESSON_STEPS[lessonStepIndex];
     if (step?.type === 'practice') {
-      return pickRandom(getSectionPool(step.sectionIndex), 5);
+      return getPracticeQuestions(step.sectionIndex);
     }
     if (step?.type === 'finalQuiz') {
-      const all: QuizQuestion[] = [];
-      const perSection = [4, 4, 4, 4, 3, 3, 2, 1]; // 25 total (8 sections before "You're Ready")
-      for (let s = 0; s < sectionQuestions.length; s++) {
-        all.push(...pickRandom(getSectionPool(s), perSection[s]));
-      }
-      return shuffle(all);
+      return getFinalQuizQuestions();
     }
     return [];
   }, [lessonStepIndex]);
@@ -270,9 +263,9 @@ export function LessonSection({ page, onFinish }: LessonSectionProps) {
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
           <p className="text-amber-900 font-medium">Tap the correct answer</p>
         </div>
-        {ex.image && (
+        {ex.picture && (
           <div className="mb-4 flex justify-center">
-            <img src={smallCopy(ex.image)} alt="" className="max-h-48 rounded-lg object-contain shadow-sm" />
+            <ClickableImg src={ex.picture.src} alt={ex.picture.alt} className="w-full max-w-lg rounded-lg shadow-sm" />
           </div>
         )}
         <p className="text-lg text-gray-800 font-medium mb-6">{ex.question}</p>
